@@ -1,41 +1,193 @@
+%code requires {
+    #include <vector>
+    #include <string>
+    #include <map>
+    #include "ast.h"
+}
+
 %{
-#include <stdio.h>
-#include "yaccfile.tab.hpp"
+#include <iostream>
+#include <string>
+#include <map>
 #include "lexer.h"
+#include "ast.h"
+#include <memory>
+#include <vector>
 
-// Declare yylex function
-extern int yylex(void);
-
-// Declare yyerror function
-void yyerror(const char *s);
+void yyerror(const char* str);
 %}
 
-%token IDENTIFIER PRINTVAR PRINTSTRING DEC_LITERAL TRUE FALSE FN LPAREN RPAREN ARROW LBRACE RBRACE SEMICOLON COLON LET EQ PLUS MINUS STAR SLASH PLUSEQ MINUSEQ ANDAND OROR NOT GT GE LT LE EQEQ NE AMPERSAND IF ELSE WHILE MUT COMMA
+/* Declare tokens from the lexer */
+%token IDENTIFIER PRINTVAR PRINTSTRING DEC_LITERAL
+%token TRUE FALSE FN LPAREN RPAREN ARROW LBRACE RBRACE
+%token SEMICOLON COLON LET EQ PLUS MINUS STAR SLASH
+%token PLUSEQ MINUSEQ ANDAND OROR NOT GT GE LT LE
+%token EQEQ NE AMPERSAND IF ELSE WHILE MUT COMMA RETURN
 
-%%
+/* Operator precedence and associativity */
+%left OROR
+%left ANDAND
+%left EQEQ NE
+%left GT GE LT LE
+%left PLUS MINUS
+%left STAR SLASH
+%right NOT AMPERSAND
+%nonassoc THEN
+%nonassoc ELSE
+%nonassoc LOWER_THAN_ELSE
 
-expr : term
-     | expr PLUS term
-     ;
+%defines
 
-term : IDENTIFIER
-     | DEC_LITERAL
-     ;
-
-%%
-
-void yyerror(const char *s) {
-    fprintf(stderr, "Error: %s\n", s);
+%union {
+    std::string* str;
+    int num;
+    bool boolean;
+    Expression* expr;
+    Statement* stmt;
+    std::vector<Statement*>* stmt_list;
+    std::vector<std::string>* param_list;
+    std::string* op;
 }
 
-int main(int argc, char **argv) {
-    if (argc > 1) {
-        FILE *file = fopen(argv[1], "r");
-        if (!file) {
-            fprintf(stderr, "Error: could not open file %s\n", argv[1]);
-            return 1;
-        }
-        yyin = file;
+%type <expr> expression
+%type <stmt> statement let_statement function_definition
+%type <stmt> expression_statement print_statement if_statement while_statement return_statement
+%type <stmt_list> statement_list
+%type <str> IDENTIFIER type_specifier
+%type <num> DEC_LITERAL
+%type <boolean> TRUE FALSE
+%type <param_list> parameter_list
+%type <op> binary_operator
+
+%%
+
+program
+    : statement_list    { /* root = $1; */ }
+    ;
+
+statement_list
+    : statement        { $$ = new std::vector<Statement*>(); $$->push_back($1); }
+    | statement_list statement { $1->push_back($2); $$ = $1; }
+    ;
+
+statement
+    : let_statement       { $$ = $1; }
+    | function_definition { $$ = $1; }
+    | expression_statement { $$ = $1; }
+    | print_statement     { $$ = $1; }
+    | if_statement        { $$ = $1; }
+    | while_statement     { $$ = $1; }
+    | return_statement    { $$ = $1; }
+    ;
+
+let_statement
+    : LET MUT IDENTIFIER EQ expression SEMICOLON
+        { $$ = new LetStatement(*$3, true, ExprPtr($5)); delete $3; }
+    | LET IDENTIFIER EQ expression SEMICOLON
+        { $$ = new LetStatement(*$2, false, ExprPtr($4)); delete $2; }
+    ;
+
+function_definition
+    : FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block
+        { $$ = new FunctionDefinition(*$2, *$4, *$7, std::vector<StmtPtr>()); delete $2; delete $4; delete $7; }
+    | FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block
+        { $$ = new FunctionDefinition(*$2, std::vector<std::string>(), *$6, std::vector<StmtPtr>()); delete $2; delete $6; }
+    ;
+
+parameter_list
+    : IDENTIFIER
+        { $$ = new std::vector<std::string>(); $$->push_back(*$1); delete $1; }
+    | parameter_list COMMA IDENTIFIER
+        { $1->push_back(*$3); $$ = $1; delete $3; }
+    ;
+
+type_specifier
+    : IDENTIFIER    { $$ = $1; }
+    ;
+
+block
+    : LBRACE statement_list RBRACE    { /* Handle block */ }
+    | LBRACE RBRACE                   { /* Handle empty block */ }
+    ;
+
+print_statement
+    : PRINTVAR IDENTIFIER SEMICOLON    { /* $$ = new PrintStatement($2); */ }
+    | PRINTSTRING expression SEMICOLON  { /* $$ = new PrintStatement($2); */ }
+    ;
+
+if_statement
+    : IF LPAREN expression RPAREN block %prec LOWER_THAN_ELSE
+    | IF LPAREN expression RPAREN block ELSE block
+    ;
+
+while_statement
+    : WHILE LPAREN expression RPAREN block
+        { /* $$ = new WhileStatement($3, $5); */ }
+    ;
+
+return_statement
+    : RETURN expression SEMICOLON    { /* $$ = new ReturnStatement($2); */ }
+    | RETURN SEMICOLON               { /* $$ = new ReturnStatement(nullptr); */ }
+    ;
+
+expression_statement
+    : expression SEMICOLON    { /* $$ = new ExpressionStatement($1); */ }
+    ;
+
+expression
+    : DEC_LITERAL
+        { $$ = new IntegerLiteral($1); }
+    | TRUE
+        { $$ = new BooleanLiteral(true); }
+    | FALSE
+        { $$ = new BooleanLiteral(false); }
+    | IDENTIFIER
+        { $$ = new Variable(*$1); delete $1; }
+    | expression binary_operator expression
+        { $$ = new BinaryOperation(ExprPtr($1), *$2, ExprPtr($3)); delete $2; }
+    ;
+
+binary_operator
+    : PLUS      { $$ = new std::string("+"); }
+    | MINUS     { $$ = new std::string("-"); }
+    | STAR      { $$ = new std::string("*"); }
+    | SLASH     { $$ = new std::string("/"); }
+    | ANDAND    { $$ = new std::string("&&"); }
+    | OROR      { $$ = new std::string("||"); }
+    | GT        { $$ = new std::string(">"); }
+    | GE        { $$ = new std::string(">="); }
+    | LT        { $$ = new std::string("<"); }
+    | LE        { $$ = new std::string("<="); }
+    | EQEQ      { $$ = new std::string("=="); }
+    | NE        { $$ = new std::string("!="); }
+    | AMPERSAND { $$ = new std::string("&"); }
+    ;
+
+%%
+
+void yyerror(const char* str) {
+    extern int line_nr;    // From lexer
+    extern int col_nr;     // From lexer
+    std::cerr << "Error: " << str << " at line " << line_nr << ", column " << col_nr << std::endl;
+}
+
+class Table {
+public:
+    struct Symbol {
+        std::string type;
+        bool is_mutable;
+        int value;
+    };
+    
+    std::map<std::string, Symbol> symbolTable;
+    
+    bool isDeclared(const std::string& name) const {
+        return symbolTable.find(name) != symbolTable.end();
     }
-    return yyparse();
-}
+    
+    bool checkType(const std::string& name, const std::string& expected_type) const {
+        auto it = symbolTable.find(name);
+        if (it == symbolTable.end()) return false;
+        return it->second.type == expected_type;
+    }
+};

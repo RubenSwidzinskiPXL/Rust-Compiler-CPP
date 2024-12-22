@@ -3,12 +3,27 @@
 
 int line_nr = 1;
 int col_nr = 1; 
+
+void update_pos() {
+    col_nr += yyleng;
+}
+
+void newline() {
+    line_nr++;
+    col_nr = 1;
+}
 %}
+
+%option nounput
 
 %%
 
-[0-9]+      { return DEC_LITERAL; }
+[ \t]       { update_pos(); }
+[\n]        { newline(); }
+
+[0-9]+      { update_pos(); return DEC_LITERAL; }
 [a-zA-Z_][a-zA-Z0-9_]* {
+    update_pos();
     if (strcmp(yytext, "true") == 0) return TRUE;
     if (strcmp(yytext, "false") == 0) return FALSE;
     if (strcmp(yytext, "fn") == 0) return FN;
@@ -17,49 +32,44 @@ int col_nr = 1;
     if (strcmp(yytext, "else") == 0) return ELSE;
     if (strcmp(yytext, "while") == 0) return WHILE;
     if (strcmp(yytext, "mut") == 0) return MUT;
+    if (strcmp(yytext, "return") == 0) return RETURN;
     if (strcmp(yytext, "printvar") == 0) return PRINTVAR;
     if (strcmp(yytext, "printstring") == 0) return PRINTSTRING;
     return IDENTIFIER;
 }
 
-\"([^\\\"]|\\.)*\" { /* Ignore string literals */ }
+\"([^\\\"]|\\.)*\" { update_pos(); return PRINTSTRING; }
 
-"("     { return LPAREN; }
-")"     { return RPAREN; }
-"->"    { return ARROW; }
-"{"     { return LBRACE; }
-"}"     { return RBRACE; }
-";"     { return SEMICOLON; }
-":"     { return COLON; }
-"="     { return EQ; }
-"+"     { return PLUS; }
-"-"     { return MINUS; }
-"*"     { return STAR; }
-"/"     { return SLASH; }
-"+="    { return PLUSEQ; }
-"-="    { return MINUSEQ; }
-"&&"    { return ANDAND; }
-"||"    { return OROR; }
-"!"     { return NOT; }
-">"     { return GT; }
-">="    { return GE; }
-"<"     { return LT; }
-"<="    { return LE; }
-"=="    { return EQEQ; }
-"!="    { return NE; }
-"&"     { return AMPERSAND; }
-","     { return COMMA; }
+"("     { update_pos(); return LPAREN; }
+")"     { update_pos(); return RPAREN; }
+"->"    { update_pos(); return ARROW; }
+"{"     { update_pos(); return LBRACE; }
+"}"     { update_pos(); return RBRACE; }
+";"     { update_pos(); return SEMICOLON; }
+":"     { update_pos(); return COLON; }
+"="     { update_pos(); return EQ; }
+"+"     { update_pos(); return PLUS; }
+"-"     { update_pos(); return MINUS; }
+"*"     { update_pos(); return STAR; }
+"/"     { update_pos(); return SLASH; }
+"+="    { update_pos(); return PLUSEQ; }
+"-="    { update_pos(); return MINUSEQ; }
+"&&"    { update_pos(); return ANDAND; }
+"||"    { update_pos(); return OROR; }
+"!"     { update_pos(); return NOT; }
+">"     { update_pos(); return GT; }
+">="    { update_pos(); return GE; }
+"<"     { update_pos(); return LT; }
+"<="    { update_pos(); return LE; }
+"=="    { update_pos(); return EQEQ; }
+"!="    { update_pos(); return NE; }
+"&"     { update_pos(); return AMPERSAND; }
+","     { update_pos(); return COMMA; }
 
-[ \t\n\r]+  { /* Ignore whitespace */ }
-
-.      {
-    if (yytext[0] < ' ') {
-        fprintf(stderr, "illegal character: ^%c at line %d column %d\n", yytext[0] + '@', line_nr, col_nr);
-    } else if (yytext[0] > '~') {
-        fprintf(stderr, "illegal character: \\%03o at line %d column %d\n", (int)yytext[0], line_nr, col_nr);
-    } else {
-        fprintf(stderr, "illegal character: %s at line %d column %d\n", yytext, line_nr, col_nr);
-    }
+.       { 
+    fprintf(stderr, "Unexpected character '%s' at line %d, column %d\n", 
+            yytext, line_nr, col_nr);
+    update_pos();
 }
 
 %%

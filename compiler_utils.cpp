@@ -1,6 +1,9 @@
 #include <string>
-#include <iostream>
 #include <map>
+#include "optimizer.h"
+#include "type_checker.h"
+#include "ast.h"
+#include <iostream>
 
 using namespace std;
 
@@ -114,8 +117,10 @@ typedef enum
 
 struct OpExp : public Exp_
 {
-    Exp left, right;
     Binop oper;
+    Exp left;
+    Exp right;
+    
     int maxargs() override { return std::max(left->maxargs(), right->maxargs()); }
     OpExp(Exp l, Binop op, Exp r);
     IntAndTable interp(Table *t) override
@@ -187,31 +192,53 @@ PrintStm::PrintStm(ExpList es) : exps(es) {}
 CompoundStm::CompoundStm(Stm s1, Stm s2) : stm1(s1), stm2(s2) {}
 IdExp::IdExp(string i) : id(i) {}
 NumExp::NumExp(int n) : num(n) {}
-OpExp::OpExp(Exp l, Binop op, Exp r) : left(l), oper(op), right(r) {}
+OpExp::OpExp(Exp l, Binop op, Exp r) : oper(op), left(l), right(r) {}
 EseqExp::EseqExp(Stm s, Exp e) : stm(s), exp(e) {}
 PairExpList::PairExpList(Exp h, ExpList t) : head(h), tail(t) {}
 LastExpList::LastExpList(Exp l) : last(l) {}
 
-int main()
-{ // a:=5+3; b:=(print(a, a-1), 10*a); print(b)
-    Stm prog =
-        new CompoundStm(
-            new AssignStm(
-                "a",
-                new OpExp(new NumExp(5), Plus, new NumExp(3))),
-            new CompoundStm(
-                new AssignStm(
-                    "b",
-                    new EseqExp(
-                        new PrintStm(
-                            new PairExpList(
-                                new IdExp("a"),
-                                new LastExpList(
-                                    new OpExp(new IdExp("a"), Minus, new NumExp(1))))),
-                        new OpExp(new NumExp(10), Times, new IdExp("a")))),
-                new PrintStm(new LastExpList(new IdExp("b")))));
-    std::cout << "MaxArgs: " << (prog->maxargs()) << "\n";
-    prog->interp(new Table());
+void compile(const Statement* stmt) {
+    // Eerst type checking
+    TypeChecker checker;
+    try {
+        checker.check(stmt);
+    } catch (const std::runtime_error& e) {
+        std::cerr << "Type error: " << e.what() << std::endl;
+        return;
+    }
     
-    return 0;
+    // Dan optimalisatie
+    Optimizer optimizer;
+    if (auto let = dynamic_cast<const LetStatement*>(stmt)) {
+        ExprPtr optimized = optimizer.optimizeExpression(let->getInitializer());
+        // Gebruik de geoptimaliseerde expressie voor code generatie
+    }
+    
+    // Code generatie zou hier komen
 }
+
+
+// Perhaps this is ever needed again for testing
+// int main()
+// { // a:=5+3; b:=(print(a, a-1), 10*a); print(b)
+//     Stm prog =
+//         new CompoundStm(
+//             new AssignStm(
+//                 "a",
+//                 new OpExp(new NumExp(5), Plus, new NumExp(3))),
+//             new CompoundStm(
+//                 new AssignStm(
+//                     "b",
+//                     new EseqExp(
+//                         new PrintStm(
+//                             new PairExpList(
+//                                 new IdExp("a"),
+//                                 new LastExpList(
+//                                     new OpExp(new IdExp("a"), Minus, new NumExp(1))))),
+//                         new OpExp(new NumExp(10), Times, new IdExp("a")))),
+//                 new PrintStm(new LastExpList(new IdExp("b")))));
+//     std::cout << "MaxArgs: " << (prog->maxargs()) << "\n";
+//     prog->interp(new Table());
+    
+//     return 0;
+// }

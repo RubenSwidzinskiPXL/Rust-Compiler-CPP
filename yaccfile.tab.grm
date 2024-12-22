@@ -35,8 +35,8 @@
    especially those whose name start with YY_ or yy_.  They are
    private implementation details that can be changed or removed.  */
 
-#ifndef YY_YY_YACCFILE_TAB_HPP_INCLUDED
-# define YY_YY_YACCFILE_TAB_HPP_INCLUDED
+#ifndef YY_YY_YACCFILE_TAB_GRM_INCLUDED
+# define YY_YY_YACCFILE_TAB_GRM_INCLUDED
 /* Debug traces.  */
 #ifndef YYDEBUG
 # define YYDEBUG 0
@@ -90,14 +90,32 @@ extern int yydebug;
     ELSE = 291,                    /* ELSE  */
     WHILE = 292,                   /* WHILE  */
     MUT = 293,                     /* MUT  */
-    COMMA = 294                    /* COMMA  */
+    COMMA = 294,                   /* COMMA  */
+    RETURN = 295,                  /* RETURN  */
+    THEN = 296                     /* THEN  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
-typedef int YYSTYPE;
+union YYSTYPE
+{
+#line 32 "yaccfile.grm"
+
+    std::string* str;
+    int num;
+    bool boolean;
+    Expression* expr;
+    Statement* stmt;
+    std::vector<Statement*>* stmt_list;
+    std::vector<std::string>* param_list;
+    std::string* op;
+
+#line 116 "yaccfile.tab.grm"
+
+};
+typedef union YYSTYPE YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define YYSTYPE_IS_DECLARED 1
 #endif
@@ -109,4 +127,4 @@ extern YYSTYPE yylval;
 int yyparse (void);
 
 
-#endif /* !YY_YY_YACCFILE_TAB_HPP_INCLUDED  */
+#endif /* !YY_YY_YACCFILE_TAB_GRM_INCLUDED  */
