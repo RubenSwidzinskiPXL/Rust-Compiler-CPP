@@ -1,54 +1,46 @@
 #include "optimizer.h"
-#include "ast.h"
-#include <memory>
-#include <stdexcept>
+
+void Optimizer::optimize(const Statement* stmt) {
+    if (auto let = dynamic_cast<const LetStatement*>(stmt)) {
+        // Optimize let statement's initializer
+        ExprPtr optimized = optimizeExpression(let->getInitializer());
+        // TODO: Update the let statement with optimized expression
+    } else if (auto func = dynamic_cast<const FunctionDefinition*>(stmt)) {
+        // Optimize function body
+        for (const auto& stmt : func->getBody()) {
+            optimize(stmt.get());
+        }
+    }
+}
 
 ExprPtr Optimizer::optimizeExpression(const Expression* expr) {
-    if (!expr) {
-        throw std::runtime_error("Null expression in optimizer");
-    }
-    
     if (auto binop = dynamic_cast<const BinaryOperation*>(expr)) {
         return optimizeBinaryOp(binop);
     }
-    // If it's not a BinaryOperation, make a copy
+    // For other expressions, return a clone for now
     return ExprPtr(expr->clone());
 }
 
 ExprPtr Optimizer::optimizeBinaryOp(const BinaryOperation* binop) {
-    // Recursively optimize left and right operands
     ExprPtr left = optimizeExpression(binop->getLeft());
     ExprPtr right = optimizeExpression(binop->getRight());
     
-    // Check if both operands are constants
+    // Try to evaluate constant expressions
     auto left_literal = dynamic_cast<const IntegerLiteral*>(left.get());
     auto right_literal = dynamic_cast<const IntegerLiteral*>(right.get());
     
     if (left_literal && right_literal) {
-        // Constant folding for two integer literals
-        int result;
-        std::string op = binop->getOperator();
+        int left_val = left_literal->getValue();
+        int right_val = right_literal->getValue();
         
-        if (op == "+") result = left_literal->getValue() + right_literal->getValue();
-        else if (op == "-") result = left_literal->getValue() - right_literal->getValue();
-        else if (op == "*") result = left_literal->getValue() * right_literal->getValue();
-        else if (op == "/") {
-            if (right_literal->getValue() == 0) {
-                throw std::runtime_error("Division by zero");
-            }
-            result = left_literal->getValue() / right_literal->getValue();
+        // Constant folding
+        if (binop->getOperator() == "+") {
+            return ExprPtr(new IntegerLiteral(left_val + right_val));
+        } else if (binop->getOperator() == "*") {
+            return ExprPtr(new IntegerLiteral(left_val * right_val));
         }
-        else {
-            // If the operator cannot be optimized,
-            // create a new BinaryOperation
-            return std::make_shared<BinaryOperation>(
-                std::move(left), op, std::move(right));
-        }
-        
-        return std::make_shared<IntegerLiteral>(result);
     }
     
-    // If we can't optimize, create a new BinaryOperation
-    return std::make_shared<BinaryOperation>(
-        std::move(left), binop->getOperator(), std::move(right));
+    // If no optimization possible, return new binary operation with optimized operands
+    return ExprPtr(new BinaryOperation(left, binop->getOperator(), right));
 }

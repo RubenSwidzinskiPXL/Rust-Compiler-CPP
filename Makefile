@@ -1,70 +1,128 @@
-# Compiler and flags
+# ===================================
+# Compiler Configuration
+# ===================================
 CXX = g++
-CXXFLAGS = -Wall -Wextra -std=c++17 -I. -Ilex.src
+CXXFLAGS = -Wall -Wextra -std=c++17 -fsanitize=address -fno-omit-frame-pointer -g -DYYDEBUG=1
+INCLUDES = -I. -Ilex.src
 LDFLAGS = 
 
-# Tools
-FLEX = flex
-BISON = bison
-
-# Source directories
+# ===================================
+# Directory Structure
+# ===================================
 LEX_DIR = lex.src
-PARSER_DIR = .
+BUILD_DIR = build
+BIN_DIR = bin
 
-# Output executables
-LEXER = lexer
-PARSER = parser
-COMPILER = compiler
+# Create build directories if they don't exist
+$(shell mkdir -p $(BUILD_DIR) $(BIN_DIR))
 
-# Source files
-COMMON_SOURCES = compiler_utils.cpp ast.cpp type_checker.cpp optimizer.cpp
-GENERATED_SOURCES = lex.yy.cpp yaccfile.tab.cpp
-LEXER_SOURCES = $(LEX_DIR)/lexer.cpp
-PARSER_SOURCES = parser.cpp
-COMPILER_SOURCES = compiler_main.cpp
+# ===================================
+# Output Executable
+# ===================================
+COMPILER = $(BIN_DIR)/compiler
 
-# Object files
-COMMON_OBJECTS = $(COMMON_SOURCES:.cpp=.o)
-GENERATED_OBJECTS = $(GENERATED_SOURCES:.cpp=.o)
-LEXER_OBJECTS = $(LEXER_SOURCES:.cpp=.o)
-PARSER_OBJECTS = $(PARSER_SOURCES:.cpp=.o)
-COMPILER_OBJECTS = $(COMPILER_SOURCES:.cpp=.o)
+# ===================================
+# Source Files
+# ===================================
+# Core compiler components
+CORE_SOURCES = \
+	compiler_main.cpp \
+	compiler_utils.cpp \
+	ast.cpp \
+	type_checker.cpp \
+	optimizer.cpp
 
-# All targets
-all: $(LEXER) $(PARSER) $(COMPILER)
+# Generated parser/lexer files
+GENERATED_SOURCES = \
+	$(BUILD_DIR)/lex.yy.cpp \
+	$(BUILD_DIR)/yaccfile.tab.cpp
+
+# ===================================
+# Object Files
+# ===================================
+CORE_OBJECTS = $(CORE_SOURCES:%.cpp=$(BUILD_DIR)/%.o)
+GENERATED_OBJECTS = $(GENERATED_SOURCES:%.cpp=%.o)
+
+# ===================================
+# Tools & Their Input Files
+# ===================================
+FLEX = flex
+FLEX_INPUT = $(LEX_DIR)/lexfile.lex
+
+BISON = bison
+BISON_INPUT = yaccfile.grm
+
+# ===================================
+# Main Targets
+# ===================================
+.PHONY: all clean
+
+all: $(COMPILER)
+
+# ===================================
+# Build Rules
+# ===================================
+# Main compiler executable
+$(COMPILER): $(CORE_OBJECTS) $(GENERATED_OBJECTS)
+	@echo "Linking compiler..."
+	@$(CXX) $(CXXFLAGS) $(INCLUDES) -o $@ $^ $(LDFLAGS)
 
 # Generate lexer
-lex.yy.cpp: $(LEX_DIR)/lexfile.lex yaccfile.tab.hpp
-	$(FLEX) -o $@ $<
+$(BUILD_DIR)/lex.yy.cpp: $(FLEX_INPUT) $(BUILD_DIR)/yaccfile.tab.hpp
+	@echo "Generating lexer..."
+	@$(FLEX) -o $@ $<
 
 # Generate parser
-yaccfile.tab.cpp yaccfile.tab.hpp: yaccfile.grm
-	$(BISON) -d -v -o yaccfile.tab.cpp $<
+$(BUILD_DIR)/yaccfile.tab.cpp $(BUILD_DIR)/yaccfile.tab.hpp: $(BISON_INPUT)
+	@echo "Generating parser..."
+	@$(BISON) -d -v -o $(BUILD_DIR)/yaccfile.tab.cpp $<
 
-# Build lexer executable
-$(LEXER): $(LEXER_OBJECTS) $(GENERATED_OBJECTS) $(COMMON_OBJECTS)
-	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
+# Compile core source files
+$(BUILD_DIR)/%.o: %.cpp
+	@echo "Compiling $<..."
+	@$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
-# Build parser executable
-$(PARSER): $(PARSER_OBJECTS) $(GENERATED_OBJECTS) $(COMMON_OBJECTS)
-	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
+# Compile generated source files
+$(BUILD_DIR)/%.o: $(BUILD_DIR)/%.cpp
+	@echo "Compiling $<..."
+	@$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
-# Build compiler executable
-$(COMPILER): $(COMPILER_OBJECTS) $(GENERATED_OBJECTS) $(COMMON_OBJECTS)
-	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
-
-# Generic rule for object files
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-# Dependencies
-$(LEXER_OBJECTS) $(PARSER_OBJECTS) $(COMPILER_OBJECTS): yaccfile.tab.hpp
-
-# Clean
+# ===================================
+# Cleanup
+# ===================================
 clean:
-	rm -f $(LEXER) $(PARSER) $(COMPILER)
-	rm -f *.o $(LEX_DIR)/*.o
-	rm -f lex.yy.cpp yaccfile.tab.cpp yaccfile.tab.hpp yaccfile.output
-	rm -f *~ $(LEX_DIR)/*~
+	@echo "Cleaning build files..."
+	@rm -rf $(BUILD_DIR)
+	@rm -rf $(BIN_DIR)
+	@rm -f *~ $(LEX_DIR)/*~
 
-.PHONY: all clean
+# ===================================
+# Development Helpers
+# ===================================
+.PHONY: debug rebuild
+
+# Build with debug symbols
+debug: CXXFLAGS += -g -DDEBUG
+debug: all
+
+# Full rebuild
+rebuild: clean all
+
+
+
+# Explanation of the commands:
+# 1. Run lexical analysis only
+#./bin/compiler --lex input.txt
+
+# 2. Run parsing only (will show AST structure)
+#./bin/compiler --parse input.txt
+
+# 3. Run full compilation (will do parsing, type checking, and optimization)
+#./bin/compiler --compile input.txt
+# or simply
+#./bin/compiler input.txt
+
+# If you run the compiler without any arguments, it will show the usage help:
+#./bin/compiler
+
+

@@ -1,0 +1,1511 @@
+Terminals unused in grammar
+
+    COLON
+    PLUSEQ
+    MINUSEQ
+    NOT
+    THEN
+
+
+State 57 conflicts: 13 shift/reduce
+
+
+Grammar
+
+    0 $accept: program $end
+
+    1 program: statement_list
+
+    2 statement_list: statement
+    3               | statement_list statement
+
+    4 statement: let_statement
+    5          | function_definition
+    6          | expression_statement
+    7          | print_statement
+    8          | if_statement
+    9          | while_statement
+   10          | return_statement
+
+   11 let_statement: LET MUT IDENTIFIER EQ expression SEMICOLON
+   12              | LET IDENTIFIER EQ expression SEMICOLON
+
+   13 function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block
+   14                    | FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block
+
+   15 parameter_list: IDENTIFIER
+   16               | parameter_list COMMA IDENTIFIER
+
+   17 type_specifier: IDENTIFIER
+
+   18 block: LBRACE statement_list RBRACE
+   19      | LBRACE RBRACE
+
+   20 print_statement: PRINTVAR IDENTIFIER SEMICOLON
+   21                | PRINTSTRING expression SEMICOLON
+
+   22 if_statement: IF LPAREN expression RPAREN block
+   23             | IF LPAREN expression RPAREN block ELSE block
+
+   24 while_statement: WHILE LPAREN expression RPAREN block
+
+   25 return_statement: RETURN expression SEMICOLON
+   26                 | RETURN SEMICOLON
+
+   27 expression_statement: expression SEMICOLON
+
+   28 expression: DEC_LITERAL
+   29           | TRUE
+   30           | FALSE
+   31           | IDENTIFIER
+   32           | expression binary_operator expression
+
+   33 binary_operator: PLUS
+   34                | MINUS
+   35                | STAR
+   36                | SLASH
+   37                | ANDAND
+   38                | OROR
+   39                | GT
+   40                | GE
+   41                | LT
+   42                | LE
+   43                | EQEQ
+   44                | NE
+   45                | AMPERSAND
+
+
+Terminals, with rules where they appear
+
+    $end (0) 0
+    error (256)
+    IDENTIFIER <str> (258) 11 12 13 14 15 16 17 20 31
+    PRINTVAR (259) 20
+    PRINTSTRING (260) 21
+    DEC_LITERAL <num> (261) 28
+    TRUE <boolean> (262) 29
+    FALSE <boolean> (263) 30
+    FN (264) 13 14
+    LPAREN (265) 13 14 22 23 24
+    RPAREN (266) 13 14 22 23 24
+    ARROW (267) 13 14
+    LBRACE (268) 18 19
+    RBRACE (269) 18 19
+    SEMICOLON (270) 11 12 20 21 25 26 27
+    COLON (271)
+    LET (272) 11 12
+    EQ (273) 11 12
+    PLUS (274) 33
+    MINUS (275) 34
+    STAR (276) 35
+    SLASH (277) 36
+    PLUSEQ (278)
+    MINUSEQ (279)
+    ANDAND (280) 37
+    OROR (281) 38
+    NOT (282)
+    GT (283) 39
+    GE (284) 40
+    LT (285) 41
+    LE (286) 42
+    EQEQ (287) 43
+    NE (288) 44
+    AMPERSAND (289) 45
+    IF (290) 22 23
+    ELSE (291) 23
+    WHILE (292) 24
+    MUT (293) 11
+    COMMA (294) 16
+    RETURN (295) 25 26
+    THEN (296)
+    LOWER_THAN_ELSE (297)
+
+
+Nonterminals, with rules where they appear
+
+    $accept (43)
+        on left: 0
+    program (44)
+        on left: 1
+        on right: 0
+    statement_list <stmt_list> (45)
+        on left: 2 3
+        on right: 1 3 18
+    statement <stmt> (46)
+        on left: 4 5 6 7 8 9 10
+        on right: 2 3
+    let_statement <stmt> (47)
+        on left: 11 12
+        on right: 4
+    function_definition <stmt> (48)
+        on left: 13 14
+        on right: 5
+    parameter_list <param_list> (49)
+        on left: 15 16
+        on right: 13 16
+    type_specifier <str> (50)
+        on left: 17
+        on right: 13 14
+    block <stmt> (51)
+        on left: 18 19
+        on right: 13 14 22 23 24
+    print_statement <stmt> (52)
+        on left: 20 21
+        on right: 7
+    if_statement <stmt> (53)
+        on left: 22 23
+        on right: 8
+    while_statement <stmt> (54)
+        on left: 24
+        on right: 9
+    return_statement <stmt> (55)
+        on left: 25 26
+        on right: 10
+    expression_statement <stmt> (56)
+        on left: 27
+        on right: 6
+    expression <expr> (57)
+        on left: 28 29 30 31 32
+        on right: 11 12 21 22 23 24 25 27 32
+    binary_operator <op> (58)
+        on left: 33 34 35 36 37 38 39 40 41 42 43 44 45
+        on right: 32
+
+
+State 0
+
+    0 $accept: • program $end
+    1 program: • statement_list
+    2 statement_list: • statement
+    3               | • statement_list statement
+    4 statement: • let_statement
+    5          | • function_definition
+    6          | • expression_statement
+    7          | • print_statement
+    8          | • if_statement
+    9          | • while_statement
+   10          | • return_statement
+   11 let_statement: • LET MUT IDENTIFIER EQ expression SEMICOLON
+   12              | • LET IDENTIFIER EQ expression SEMICOLON
+   13 function_definition: • FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block
+   14                    | • FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block
+   20 print_statement: • PRINTVAR IDENTIFIER SEMICOLON
+   21                | • PRINTSTRING expression SEMICOLON
+   22 if_statement: • IF LPAREN expression RPAREN block
+   23             | • IF LPAREN expression RPAREN block ELSE block
+   24 while_statement: • WHILE LPAREN expression RPAREN block
+   25 return_statement: • RETURN expression SEMICOLON
+   26                 | • RETURN SEMICOLON
+   27 expression_statement: • expression SEMICOLON
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    PRINTVAR     shift, and go to state 2
+    PRINTSTRING  shift, and go to state 3
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+    FN           shift, and go to state 7
+    LET          shift, and go to state 8
+    IF           shift, and go to state 9
+    WHILE        shift, and go to state 10
+    RETURN       shift, and go to state 11
+
+    program               go to state 12
+    statement_list        go to state 13
+    statement             go to state 14
+    let_statement         go to state 15
+    function_definition   go to state 16
+    print_statement       go to state 17
+    if_statement          go to state 18
+    while_statement       go to state 19
+    return_statement      go to state 20
+    expression_statement  go to state 21
+    expression            go to state 22
+
+
+State 1
+
+   31 expression: IDENTIFIER •
+
+    $default  reduce using rule 31 (expression)
+
+
+State 2
+
+   20 print_statement: PRINTVAR • IDENTIFIER SEMICOLON
+
+    IDENTIFIER  shift, and go to state 23
+
+
+State 3
+
+   21 print_statement: PRINTSTRING • expression SEMICOLON
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+
+    expression  go to state 24
+
+
+State 4
+
+   28 expression: DEC_LITERAL •
+
+    $default  reduce using rule 28 (expression)
+
+
+State 5
+
+   29 expression: TRUE •
+
+    $default  reduce using rule 29 (expression)
+
+
+State 6
+
+   30 expression: FALSE •
+
+    $default  reduce using rule 30 (expression)
+
+
+State 7
+
+   13 function_definition: FN • IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block
+   14                    | FN • IDENTIFIER LPAREN RPAREN ARROW type_specifier block
+
+    IDENTIFIER  shift, and go to state 25
+
+
+State 8
+
+   11 let_statement: LET • MUT IDENTIFIER EQ expression SEMICOLON
+   12              | LET • IDENTIFIER EQ expression SEMICOLON
+
+    IDENTIFIER  shift, and go to state 26
+    MUT         shift, and go to state 27
+
+
+State 9
+
+   22 if_statement: IF • LPAREN expression RPAREN block
+   23             | IF • LPAREN expression RPAREN block ELSE block
+
+    LPAREN  shift, and go to state 28
+
+
+State 10
+
+   24 while_statement: WHILE • LPAREN expression RPAREN block
+
+    LPAREN  shift, and go to state 29
+
+
+State 11
+
+   25 return_statement: RETURN • expression SEMICOLON
+   26                 | RETURN • SEMICOLON
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+    SEMICOLON    shift, and go to state 30
+
+    expression  go to state 31
+
+
+State 12
+
+    0 $accept: program • $end
+
+    $end  shift, and go to state 32
+
+
+State 13
+
+    1 program: statement_list •  [$end]
+    3 statement_list: statement_list • statement
+    4 statement: • let_statement
+    5          | • function_definition
+    6          | • expression_statement
+    7          | • print_statement
+    8          | • if_statement
+    9          | • while_statement
+   10          | • return_statement
+   11 let_statement: • LET MUT IDENTIFIER EQ expression SEMICOLON
+   12              | • LET IDENTIFIER EQ expression SEMICOLON
+   13 function_definition: • FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block
+   14                    | • FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block
+   20 print_statement: • PRINTVAR IDENTIFIER SEMICOLON
+   21                | • PRINTSTRING expression SEMICOLON
+   22 if_statement: • IF LPAREN expression RPAREN block
+   23             | • IF LPAREN expression RPAREN block ELSE block
+   24 while_statement: • WHILE LPAREN expression RPAREN block
+   25 return_statement: • RETURN expression SEMICOLON
+   26                 | • RETURN SEMICOLON
+   27 expression_statement: • expression SEMICOLON
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    PRINTVAR     shift, and go to state 2
+    PRINTSTRING  shift, and go to state 3
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+    FN           shift, and go to state 7
+    LET          shift, and go to state 8
+    IF           shift, and go to state 9
+    WHILE        shift, and go to state 10
+    RETURN       shift, and go to state 11
+
+    $default  reduce using rule 1 (program)
+
+    statement             go to state 33
+    let_statement         go to state 15
+    function_definition   go to state 16
+    print_statement       go to state 17
+    if_statement          go to state 18
+    while_statement       go to state 19
+    return_statement      go to state 20
+    expression_statement  go to state 21
+    expression            go to state 22
+
+
+State 14
+
+    2 statement_list: statement •
+
+    $default  reduce using rule 2 (statement_list)
+
+
+State 15
+
+    4 statement: let_statement •
+
+    $default  reduce using rule 4 (statement)
+
+
+State 16
+
+    5 statement: function_definition •
+
+    $default  reduce using rule 5 (statement)
+
+
+State 17
+
+    7 statement: print_statement •
+
+    $default  reduce using rule 7 (statement)
+
+
+State 18
+
+    8 statement: if_statement •
+
+    $default  reduce using rule 8 (statement)
+
+
+State 19
+
+    9 statement: while_statement •
+
+    $default  reduce using rule 9 (statement)
+
+
+State 20
+
+   10 statement: return_statement •
+
+    $default  reduce using rule 10 (statement)
+
+
+State 21
+
+    6 statement: expression_statement •
+
+    $default  reduce using rule 6 (statement)
+
+
+State 22
+
+   27 expression_statement: expression • SEMICOLON
+   32 expression: expression • binary_operator expression
+   33 binary_operator: • PLUS
+   34                | • MINUS
+   35                | • STAR
+   36                | • SLASH
+   37                | • ANDAND
+   38                | • OROR
+   39                | • GT
+   40                | • GE
+   41                | • LT
+   42                | • LE
+   43                | • EQEQ
+   44                | • NE
+   45                | • AMPERSAND
+
+    SEMICOLON  shift, and go to state 34
+    PLUS       shift, and go to state 35
+    MINUS      shift, and go to state 36
+    STAR       shift, and go to state 37
+    SLASH      shift, and go to state 38
+    ANDAND     shift, and go to state 39
+    OROR       shift, and go to state 40
+    GT         shift, and go to state 41
+    GE         shift, and go to state 42
+    LT         shift, and go to state 43
+    LE         shift, and go to state 44
+    EQEQ       shift, and go to state 45
+    NE         shift, and go to state 46
+    AMPERSAND  shift, and go to state 47
+
+    binary_operator  go to state 48
+
+
+State 23
+
+   20 print_statement: PRINTVAR IDENTIFIER • SEMICOLON
+
+    SEMICOLON  shift, and go to state 49
+
+
+State 24
+
+   21 print_statement: PRINTSTRING expression • SEMICOLON
+   32 expression: expression • binary_operator expression
+   33 binary_operator: • PLUS
+   34                | • MINUS
+   35                | • STAR
+   36                | • SLASH
+   37                | • ANDAND
+   38                | • OROR
+   39                | • GT
+   40                | • GE
+   41                | • LT
+   42                | • LE
+   43                | • EQEQ
+   44                | • NE
+   45                | • AMPERSAND
+
+    SEMICOLON  shift, and go to state 50
+    PLUS       shift, and go to state 35
+    MINUS      shift, and go to state 36
+    STAR       shift, and go to state 37
+    SLASH      shift, and go to state 38
+    ANDAND     shift, and go to state 39
+    OROR       shift, and go to state 40
+    GT         shift, and go to state 41
+    GE         shift, and go to state 42
+    LT         shift, and go to state 43
+    LE         shift, and go to state 44
+    EQEQ       shift, and go to state 45
+    NE         shift, and go to state 46
+    AMPERSAND  shift, and go to state 47
+
+    binary_operator  go to state 48
+
+
+State 25
+
+   13 function_definition: FN IDENTIFIER • LPAREN parameter_list RPAREN ARROW type_specifier block
+   14                    | FN IDENTIFIER • LPAREN RPAREN ARROW type_specifier block
+
+    LPAREN  shift, and go to state 51
+
+
+State 26
+
+   12 let_statement: LET IDENTIFIER • EQ expression SEMICOLON
+
+    EQ  shift, and go to state 52
+
+
+State 27
+
+   11 let_statement: LET MUT • IDENTIFIER EQ expression SEMICOLON
+
+    IDENTIFIER  shift, and go to state 53
+
+
+State 28
+
+   22 if_statement: IF LPAREN • expression RPAREN block
+   23             | IF LPAREN • expression RPAREN block ELSE block
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+
+    expression  go to state 54
+
+
+State 29
+
+   24 while_statement: WHILE LPAREN • expression RPAREN block
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+
+    expression  go to state 55
+
+
+State 30
+
+   26 return_statement: RETURN SEMICOLON •
+
+    $default  reduce using rule 26 (return_statement)
+
+
+State 31
+
+   25 return_statement: RETURN expression • SEMICOLON
+   32 expression: expression • binary_operator expression
+   33 binary_operator: • PLUS
+   34                | • MINUS
+   35                | • STAR
+   36                | • SLASH
+   37                | • ANDAND
+   38                | • OROR
+   39                | • GT
+   40                | • GE
+   41                | • LT
+   42                | • LE
+   43                | • EQEQ
+   44                | • NE
+   45                | • AMPERSAND
+
+    SEMICOLON  shift, and go to state 56
+    PLUS       shift, and go to state 35
+    MINUS      shift, and go to state 36
+    STAR       shift, and go to state 37
+    SLASH      shift, and go to state 38
+    ANDAND     shift, and go to state 39
+    OROR       shift, and go to state 40
+    GT         shift, and go to state 41
+    GE         shift, and go to state 42
+    LT         shift, and go to state 43
+    LE         shift, and go to state 44
+    EQEQ       shift, and go to state 45
+    NE         shift, and go to state 46
+    AMPERSAND  shift, and go to state 47
+
+    binary_operator  go to state 48
+
+
+State 32
+
+    0 $accept: program $end •
+
+    $default  accept
+
+
+State 33
+
+    3 statement_list: statement_list statement •
+
+    $default  reduce using rule 3 (statement_list)
+
+
+State 34
+
+   27 expression_statement: expression SEMICOLON •
+
+    $default  reduce using rule 27 (expression_statement)
+
+
+State 35
+
+   33 binary_operator: PLUS •
+
+    $default  reduce using rule 33 (binary_operator)
+
+
+State 36
+
+   34 binary_operator: MINUS •
+
+    $default  reduce using rule 34 (binary_operator)
+
+
+State 37
+
+   35 binary_operator: STAR •
+
+    $default  reduce using rule 35 (binary_operator)
+
+
+State 38
+
+   36 binary_operator: SLASH •
+
+    $default  reduce using rule 36 (binary_operator)
+
+
+State 39
+
+   37 binary_operator: ANDAND •
+
+    $default  reduce using rule 37 (binary_operator)
+
+
+State 40
+
+   38 binary_operator: OROR •
+
+    $default  reduce using rule 38 (binary_operator)
+
+
+State 41
+
+   39 binary_operator: GT •
+
+    $default  reduce using rule 39 (binary_operator)
+
+
+State 42
+
+   40 binary_operator: GE •
+
+    $default  reduce using rule 40 (binary_operator)
+
+
+State 43
+
+   41 binary_operator: LT •
+
+    $default  reduce using rule 41 (binary_operator)
+
+
+State 44
+
+   42 binary_operator: LE •
+
+    $default  reduce using rule 42 (binary_operator)
+
+
+State 45
+
+   43 binary_operator: EQEQ •
+
+    $default  reduce using rule 43 (binary_operator)
+
+
+State 46
+
+   44 binary_operator: NE •
+
+    $default  reduce using rule 44 (binary_operator)
+
+
+State 47
+
+   45 binary_operator: AMPERSAND •
+
+    $default  reduce using rule 45 (binary_operator)
+
+
+State 48
+
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+   32           | expression binary_operator • expression
+
+    IDENTIFIER   shift, and go to state 1
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+
+    expression  go to state 57
+
+
+State 49
+
+   20 print_statement: PRINTVAR IDENTIFIER SEMICOLON •
+
+    $default  reduce using rule 20 (print_statement)
+
+
+State 50
+
+   21 print_statement: PRINTSTRING expression SEMICOLON •
+
+    $default  reduce using rule 21 (print_statement)
+
+
+State 51
+
+   13 function_definition: FN IDENTIFIER LPAREN • parameter_list RPAREN ARROW type_specifier block
+   14                    | FN IDENTIFIER LPAREN • RPAREN ARROW type_specifier block
+   15 parameter_list: • IDENTIFIER
+   16               | • parameter_list COMMA IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 58
+    RPAREN      shift, and go to state 59
+
+    parameter_list  go to state 60
+
+
+State 52
+
+   12 let_statement: LET IDENTIFIER EQ • expression SEMICOLON
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+
+    expression  go to state 61
+
+
+State 53
+
+   11 let_statement: LET MUT IDENTIFIER • EQ expression SEMICOLON
+
+    EQ  shift, and go to state 62
+
+
+State 54
+
+   22 if_statement: IF LPAREN expression • RPAREN block
+   23             | IF LPAREN expression • RPAREN block ELSE block
+   32 expression: expression • binary_operator expression
+   33 binary_operator: • PLUS
+   34                | • MINUS
+   35                | • STAR
+   36                | • SLASH
+   37                | • ANDAND
+   38                | • OROR
+   39                | • GT
+   40                | • GE
+   41                | • LT
+   42                | • LE
+   43                | • EQEQ
+   44                | • NE
+   45                | • AMPERSAND
+
+    RPAREN     shift, and go to state 63
+    PLUS       shift, and go to state 35
+    MINUS      shift, and go to state 36
+    STAR       shift, and go to state 37
+    SLASH      shift, and go to state 38
+    ANDAND     shift, and go to state 39
+    OROR       shift, and go to state 40
+    GT         shift, and go to state 41
+    GE         shift, and go to state 42
+    LT         shift, and go to state 43
+    LE         shift, and go to state 44
+    EQEQ       shift, and go to state 45
+    NE         shift, and go to state 46
+    AMPERSAND  shift, and go to state 47
+
+    binary_operator  go to state 48
+
+
+State 55
+
+   24 while_statement: WHILE LPAREN expression • RPAREN block
+   32 expression: expression • binary_operator expression
+   33 binary_operator: • PLUS
+   34                | • MINUS
+   35                | • STAR
+   36                | • SLASH
+   37                | • ANDAND
+   38                | • OROR
+   39                | • GT
+   40                | • GE
+   41                | • LT
+   42                | • LE
+   43                | • EQEQ
+   44                | • NE
+   45                | • AMPERSAND
+
+    RPAREN     shift, and go to state 64
+    PLUS       shift, and go to state 35
+    MINUS      shift, and go to state 36
+    STAR       shift, and go to state 37
+    SLASH      shift, and go to state 38
+    ANDAND     shift, and go to state 39
+    OROR       shift, and go to state 40
+    GT         shift, and go to state 41
+    GE         shift, and go to state 42
+    LT         shift, and go to state 43
+    LE         shift, and go to state 44
+    EQEQ       shift, and go to state 45
+    NE         shift, and go to state 46
+    AMPERSAND  shift, and go to state 47
+
+    binary_operator  go to state 48
+
+
+State 56
+
+   25 return_statement: RETURN expression SEMICOLON •
+
+    $default  reduce using rule 25 (return_statement)
+
+
+State 57
+
+   32 expression: expression • binary_operator expression
+   32           | expression binary_operator expression •  [RPAREN, SEMICOLON, PLUS, MINUS, STAR, SLASH, ANDAND, OROR, GT, GE, LT, LE, EQEQ, NE, AMPERSAND]
+   33 binary_operator: • PLUS
+   34                | • MINUS
+   35                | • STAR
+   36                | • SLASH
+   37                | • ANDAND
+   38                | • OROR
+   39                | • GT
+   40                | • GE
+   41                | • LT
+   42                | • LE
+   43                | • EQEQ
+   44                | • NE
+   45                | • AMPERSAND
+
+    PLUS       shift, and go to state 35
+    MINUS      shift, and go to state 36
+    STAR       shift, and go to state 37
+    SLASH      shift, and go to state 38
+    ANDAND     shift, and go to state 39
+    OROR       shift, and go to state 40
+    GT         shift, and go to state 41
+    GE         shift, and go to state 42
+    LT         shift, and go to state 43
+    LE         shift, and go to state 44
+    EQEQ       shift, and go to state 45
+    NE         shift, and go to state 46
+    AMPERSAND  shift, and go to state 47
+
+    PLUS       [reduce using rule 32 (expression)]
+    MINUS      [reduce using rule 32 (expression)]
+    STAR       [reduce using rule 32 (expression)]
+    SLASH      [reduce using rule 32 (expression)]
+    ANDAND     [reduce using rule 32 (expression)]
+    OROR       [reduce using rule 32 (expression)]
+    GT         [reduce using rule 32 (expression)]
+    GE         [reduce using rule 32 (expression)]
+    LT         [reduce using rule 32 (expression)]
+    LE         [reduce using rule 32 (expression)]
+    EQEQ       [reduce using rule 32 (expression)]
+    NE         [reduce using rule 32 (expression)]
+    AMPERSAND  [reduce using rule 32 (expression)]
+    $default   reduce using rule 32 (expression)
+
+    binary_operator  go to state 48
+
+    shift/reduce conflict on token PLUS:
+       32 expression: expression binary_operator expression •
+       33 binary_operator: • PLUS
+      Example: expression binary_operator expression • PLUS expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 33: • PLUS
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 33: PLUS
+
+    shift/reduce conflict on token MINUS:
+       32 expression: expression binary_operator expression •
+       34 binary_operator: • MINUS
+      Example: expression binary_operator expression • MINUS expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 34: • MINUS
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 34: MINUS
+
+    shift/reduce conflict on token STAR:
+       32 expression: expression binary_operator expression •
+       35 binary_operator: • STAR
+      Example: expression binary_operator expression • STAR expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 35: • STAR
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 35: STAR
+
+    shift/reduce conflict on token SLASH:
+       32 expression: expression binary_operator expression •
+       36 binary_operator: • SLASH
+      Example: expression binary_operator expression • SLASH expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 36: • SLASH
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 36: SLASH
+
+    shift/reduce conflict on token ANDAND:
+       32 expression: expression binary_operator expression •
+       37 binary_operator: • ANDAND
+      Example: expression binary_operator expression • ANDAND expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 37: • ANDAND
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 37: ANDAND
+
+    shift/reduce conflict on token OROR:
+       32 expression: expression binary_operator expression •
+       38 binary_operator: • OROR
+      Example: expression binary_operator expression • OROR expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 38: • OROR
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 38: OROR
+
+    shift/reduce conflict on token GT:
+       32 expression: expression binary_operator expression •
+       39 binary_operator: • GT
+      Example: expression binary_operator expression • GT expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 39: • GT
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 39: GT
+
+    shift/reduce conflict on token GE:
+       32 expression: expression binary_operator expression •
+       40 binary_operator: • GE
+      Example: expression binary_operator expression • GE expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 40: • GE
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 40: GE
+
+    shift/reduce conflict on token LT:
+       32 expression: expression binary_operator expression •
+       41 binary_operator: • LT
+      Example: expression binary_operator expression • LT expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 41: • LT
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 41: LT
+
+    shift/reduce conflict on token LE:
+       32 expression: expression binary_operator expression •
+       42 binary_operator: • LE
+      Example: expression binary_operator expression • LE expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 42: • LE
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 42: LE
+
+    shift/reduce conflict on token EQEQ:
+       32 expression: expression binary_operator expression •
+       43 binary_operator: • EQEQ
+      Example: expression binary_operator expression • EQEQ expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 43: • EQEQ
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 43: EQEQ
+
+    shift/reduce conflict on token NE:
+       32 expression: expression binary_operator expression •
+       44 binary_operator: • NE
+      Example: expression binary_operator expression • NE expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator expression
+                                                          ↳ 44: • NE
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 44: NE
+
+    shift/reduce conflict on token AMPERSAND:
+       32 expression: expression binary_operator expression •
+       45 binary_operator: • AMPERSAND
+      Example: expression binary_operator expression • AMPERSAND expression
+      Shift derivation
+        expression
+        ↳ 32: expression binary_operator expression
+                                         ↳ 32: expression binary_operator   expression
+                                                          ↳ 45: • AMPERSAND
+      Reduce derivation
+        expression
+        ↳ 32: expression                                    binary_operator expression
+              ↳ 32: expression binary_operator expression • ↳ 45: AMPERSAND
+
+
+
+State 58
+
+   15 parameter_list: IDENTIFIER •
+
+    $default  reduce using rule 15 (parameter_list)
+
+
+State 59
+
+   14 function_definition: FN IDENTIFIER LPAREN RPAREN • ARROW type_specifier block
+
+    ARROW  shift, and go to state 65
+
+
+State 60
+
+   13 function_definition: FN IDENTIFIER LPAREN parameter_list • RPAREN ARROW type_specifier block
+   16 parameter_list: parameter_list • COMMA IDENTIFIER
+
+    RPAREN  shift, and go to state 66
+    COMMA   shift, and go to state 67
+
+
+State 61
+
+   12 let_statement: LET IDENTIFIER EQ expression • SEMICOLON
+   32 expression: expression • binary_operator expression
+   33 binary_operator: • PLUS
+   34                | • MINUS
+   35                | • STAR
+   36                | • SLASH
+   37                | • ANDAND
+   38                | • OROR
+   39                | • GT
+   40                | • GE
+   41                | • LT
+   42                | • LE
+   43                | • EQEQ
+   44                | • NE
+   45                | • AMPERSAND
+
+    SEMICOLON  shift, and go to state 68
+    PLUS       shift, and go to state 35
+    MINUS      shift, and go to state 36
+    STAR       shift, and go to state 37
+    SLASH      shift, and go to state 38
+    ANDAND     shift, and go to state 39
+    OROR       shift, and go to state 40
+    GT         shift, and go to state 41
+    GE         shift, and go to state 42
+    LT         shift, and go to state 43
+    LE         shift, and go to state 44
+    EQEQ       shift, and go to state 45
+    NE         shift, and go to state 46
+    AMPERSAND  shift, and go to state 47
+
+    binary_operator  go to state 48
+
+
+State 62
+
+   11 let_statement: LET MUT IDENTIFIER EQ • expression SEMICOLON
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+
+    expression  go to state 69
+
+
+State 63
+
+   18 block: • LBRACE statement_list RBRACE
+   19      | • LBRACE RBRACE
+   22 if_statement: IF LPAREN expression RPAREN • block
+   23             | IF LPAREN expression RPAREN • block ELSE block
+
+    LBRACE  shift, and go to state 70
+
+    block  go to state 71
+
+
+State 64
+
+   18 block: • LBRACE statement_list RBRACE
+   19      | • LBRACE RBRACE
+   24 while_statement: WHILE LPAREN expression RPAREN • block
+
+    LBRACE  shift, and go to state 70
+
+    block  go to state 72
+
+
+State 65
+
+   14 function_definition: FN IDENTIFIER LPAREN RPAREN ARROW • type_specifier block
+   17 type_specifier: • IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 73
+
+    type_specifier  go to state 74
+
+
+State 66
+
+   13 function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN • ARROW type_specifier block
+
+    ARROW  shift, and go to state 75
+
+
+State 67
+
+   16 parameter_list: parameter_list COMMA • IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 76
+
+
+State 68
+
+   12 let_statement: LET IDENTIFIER EQ expression SEMICOLON •
+
+    $default  reduce using rule 12 (let_statement)
+
+
+State 69
+
+   11 let_statement: LET MUT IDENTIFIER EQ expression • SEMICOLON
+   32 expression: expression • binary_operator expression
+   33 binary_operator: • PLUS
+   34                | • MINUS
+   35                | • STAR
+   36                | • SLASH
+   37                | • ANDAND
+   38                | • OROR
+   39                | • GT
+   40                | • GE
+   41                | • LT
+   42                | • LE
+   43                | • EQEQ
+   44                | • NE
+   45                | • AMPERSAND
+
+    SEMICOLON  shift, and go to state 77
+    PLUS       shift, and go to state 35
+    MINUS      shift, and go to state 36
+    STAR       shift, and go to state 37
+    SLASH      shift, and go to state 38
+    ANDAND     shift, and go to state 39
+    OROR       shift, and go to state 40
+    GT         shift, and go to state 41
+    GE         shift, and go to state 42
+    LT         shift, and go to state 43
+    LE         shift, and go to state 44
+    EQEQ       shift, and go to state 45
+    NE         shift, and go to state 46
+    AMPERSAND  shift, and go to state 47
+
+    binary_operator  go to state 48
+
+
+State 70
+
+    2 statement_list: • statement
+    3               | • statement_list statement
+    4 statement: • let_statement
+    5          | • function_definition
+    6          | • expression_statement
+    7          | • print_statement
+    8          | • if_statement
+    9          | • while_statement
+   10          | • return_statement
+   11 let_statement: • LET MUT IDENTIFIER EQ expression SEMICOLON
+   12              | • LET IDENTIFIER EQ expression SEMICOLON
+   13 function_definition: • FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block
+   14                    | • FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block
+   18 block: LBRACE • statement_list RBRACE
+   19      | LBRACE • RBRACE
+   20 print_statement: • PRINTVAR IDENTIFIER SEMICOLON
+   21                | • PRINTSTRING expression SEMICOLON
+   22 if_statement: • IF LPAREN expression RPAREN block
+   23             | • IF LPAREN expression RPAREN block ELSE block
+   24 while_statement: • WHILE LPAREN expression RPAREN block
+   25 return_statement: • RETURN expression SEMICOLON
+   26                 | • RETURN SEMICOLON
+   27 expression_statement: • expression SEMICOLON
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    PRINTVAR     shift, and go to state 2
+    PRINTSTRING  shift, and go to state 3
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+    FN           shift, and go to state 7
+    RBRACE       shift, and go to state 78
+    LET          shift, and go to state 8
+    IF           shift, and go to state 9
+    WHILE        shift, and go to state 10
+    RETURN       shift, and go to state 11
+
+    statement_list        go to state 79
+    statement             go to state 14
+    let_statement         go to state 15
+    function_definition   go to state 16
+    print_statement       go to state 17
+    if_statement          go to state 18
+    while_statement       go to state 19
+    return_statement      go to state 20
+    expression_statement  go to state 21
+    expression            go to state 22
+
+
+State 71
+
+   22 if_statement: IF LPAREN expression RPAREN block •  [$end, IDENTIFIER, PRINTVAR, PRINTSTRING, DEC_LITERAL, TRUE, FALSE, FN, RBRACE, LET, IF, WHILE, RETURN]
+   23             | IF LPAREN expression RPAREN block • ELSE block
+
+    ELSE  shift, and go to state 80
+
+    $default  reduce using rule 22 (if_statement)
+
+
+State 72
+
+   24 while_statement: WHILE LPAREN expression RPAREN block •
+
+    $default  reduce using rule 24 (while_statement)
+
+
+State 73
+
+   17 type_specifier: IDENTIFIER •
+
+    $default  reduce using rule 17 (type_specifier)
+
+
+State 74
+
+   14 function_definition: FN IDENTIFIER LPAREN RPAREN ARROW type_specifier • block
+   18 block: • LBRACE statement_list RBRACE
+   19      | • LBRACE RBRACE
+
+    LBRACE  shift, and go to state 70
+
+    block  go to state 81
+
+
+State 75
+
+   13 function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN ARROW • type_specifier block
+   17 type_specifier: • IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 73
+
+    type_specifier  go to state 82
+
+
+State 76
+
+   16 parameter_list: parameter_list COMMA IDENTIFIER •
+
+    $default  reduce using rule 16 (parameter_list)
+
+
+State 77
+
+   11 let_statement: LET MUT IDENTIFIER EQ expression SEMICOLON •
+
+    $default  reduce using rule 11 (let_statement)
+
+
+State 78
+
+   19 block: LBRACE RBRACE •
+
+    $default  reduce using rule 19 (block)
+
+
+State 79
+
+    3 statement_list: statement_list • statement
+    4 statement: • let_statement
+    5          | • function_definition
+    6          | • expression_statement
+    7          | • print_statement
+    8          | • if_statement
+    9          | • while_statement
+   10          | • return_statement
+   11 let_statement: • LET MUT IDENTIFIER EQ expression SEMICOLON
+   12              | • LET IDENTIFIER EQ expression SEMICOLON
+   13 function_definition: • FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block
+   14                    | • FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block
+   18 block: LBRACE statement_list • RBRACE
+   20 print_statement: • PRINTVAR IDENTIFIER SEMICOLON
+   21                | • PRINTSTRING expression SEMICOLON
+   22 if_statement: • IF LPAREN expression RPAREN block
+   23             | • IF LPAREN expression RPAREN block ELSE block
+   24 while_statement: • WHILE LPAREN expression RPAREN block
+   25 return_statement: • RETURN expression SEMICOLON
+   26                 | • RETURN SEMICOLON
+   27 expression_statement: • expression SEMICOLON
+   28 expression: • DEC_LITERAL
+   29           | • TRUE
+   30           | • FALSE
+   31           | • IDENTIFIER
+   32           | • expression binary_operator expression
+
+    IDENTIFIER   shift, and go to state 1
+    PRINTVAR     shift, and go to state 2
+    PRINTSTRING  shift, and go to state 3
+    DEC_LITERAL  shift, and go to state 4
+    TRUE         shift, and go to state 5
+    FALSE        shift, and go to state 6
+    FN           shift, and go to state 7
+    RBRACE       shift, and go to state 83
+    LET          shift, and go to state 8
+    IF           shift, and go to state 9
+    WHILE        shift, and go to state 10
+    RETURN       shift, and go to state 11
+
+    statement             go to state 33
+    let_statement         go to state 15
+    function_definition   go to state 16
+    print_statement       go to state 17
+    if_statement          go to state 18
+    while_statement       go to state 19
+    return_statement      go to state 20
+    expression_statement  go to state 21
+    expression            go to state 22
+
+
+State 80
+
+   18 block: • LBRACE statement_list RBRACE
+   19      | • LBRACE RBRACE
+   23 if_statement: IF LPAREN expression RPAREN block ELSE • block
+
+    LBRACE  shift, and go to state 70
+
+    block  go to state 84
+
+
+State 81
+
+   14 function_definition: FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block •
+
+    $default  reduce using rule 14 (function_definition)
+
+
+State 82
+
+   13 function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier • block
+   18 block: • LBRACE statement_list RBRACE
+   19      | • LBRACE RBRACE
+
+    LBRACE  shift, and go to state 70
+
+    block  go to state 85
+
+
+State 83
+
+   18 block: LBRACE statement_list RBRACE •
+
+    $default  reduce using rule 18 (block)
+
+
+State 84
+
+   23 if_statement: IF LPAREN expression RPAREN block ELSE block •
+
+    $default  reduce using rule 23 (if_statement)
+
+
+State 85
+
+   13 function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block •
+
+    $default  reduce using rule 13 (function_definition)

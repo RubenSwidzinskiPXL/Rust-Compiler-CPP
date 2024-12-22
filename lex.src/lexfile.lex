@@ -35,6 +35,7 @@ void newline() {
     if (strcmp(yytext, "return") == 0) return RETURN;
     if (strcmp(yytext, "printvar") == 0) return PRINTVAR;
     if (strcmp(yytext, "printstring") == 0) return PRINTSTRING;
+    yylval.str = new std::string(yytext);
     return IDENTIFIER;
 }
 

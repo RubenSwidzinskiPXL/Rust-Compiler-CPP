@@ -4,10 +4,11 @@
 #include "type_checker.h"
 #include "optimizer.h"
 #include "lexer.h"
+#include <memory>
 
 extern int yyparse();
 extern FILE* yyin;
-extern ASTNode* root;
+extern std::unique_ptr<ASTNode> root;
 extern char* yytext;
 extern int line_nr;
 extern int col_nr;
@@ -96,10 +97,15 @@ int main(int argc, char* argv[]) {
                 return 1;
             }
 
+            if (!root) {
+                std::cerr << "Empty AST!" << std::endl;
+                return 1;
+            }
+
             // Type check
             TypeChecker checker;
             try {
-                checker.check(dynamic_cast<const Statement*>(root));
+                checker.check(dynamic_cast<const Statement*>(root.get()));
                 std::cout << "Type checking passed!" << std::endl;
             } catch (const std::runtime_error& e) {
                 std::cerr << "Type error: " << e.what() << std::endl;
@@ -108,8 +114,9 @@ int main(int argc, char* argv[]) {
 
             // Optimize
             Optimizer optimizer;
-            if (auto stmt = dynamic_cast<const Statement*>(root)) {
+            if (auto stmt = dynamic_cast<const Statement*>(root.get())) {
                 try {
+                    optimizer.optimize(stmt);
                     std::cout << "Optimization complete!" << std::endl;
                 } catch (const std::runtime_error& e) {
                     std::cerr << "Optimization error: " << e.what() << std::endl;

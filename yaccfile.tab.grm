@@ -44,6 +44,15 @@
 #if YYDEBUG
 extern int yydebug;
 #endif
+/* "%code requires" blocks.  */
+#line 1 "yaccfile.grm"
+
+    #include <vector>
+    #include <string>
+    #include <map>
+    #include "ast.h"
+
+#line 56 "yaccfile.tab.grm"
 
 /* Token kinds.  */
 #ifndef YYTOKENTYPE
@@ -92,7 +101,8 @@ extern int yydebug;
     MUT = 293,                     /* MUT  */
     COMMA = 294,                   /* COMMA  */
     RETURN = 295,                  /* RETURN  */
-    THEN = 296                     /* THEN  */
+    THEN = 296,                    /* THEN  */
+    LOWER_THAN_ELSE = 297          /* LOWER_THAN_ELSE  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -101,7 +111,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 32 "yaccfile.grm"
+#line 47 "yaccfile.grm"
 
     std::string* str;
     int num;
@@ -112,7 +122,7 @@ union YYSTYPE
     std::vector<std::string>* param_list;
     std::string* op;
 
-#line 116 "yaccfile.tab.grm"
+#line 126 "yaccfile.tab.grm"
 
 };
 typedef union YYSTYPE YYSTYPE;

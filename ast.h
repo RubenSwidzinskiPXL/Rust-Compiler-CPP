@@ -123,3 +123,69 @@ public:
     const Expression* getExpression() const;
     void print(int indent) const override;
 };
+
+// If statement
+class IfStatement : public Statement {
+private:
+    ExprPtr condition;
+    StmtPtr then_block;
+    StmtPtr else_block;
+
+public:
+    IfStatement(ExprPtr cond, StmtPtr then_stmt, StmtPtr else_stmt = nullptr);
+    const Expression* getCondition() const;
+    const Statement* getThenBlock() const;
+    const Statement* getElseBlock() const;
+    void print(int indent) const override;
+};
+
+// Print statement
+class PrintStatement : public Statement {
+private:
+    ExprPtr expression;
+public:
+    explicit PrintStatement(Expression* expr);
+    void print(int indent) const override;
+};
+
+// While statement
+class WhileStatement : public Statement {
+private:
+    ExprPtr condition;
+    StmtPtr body;
+public:
+    WhileStatement(ExprPtr cond, StmtPtr b);
+    void print(int indent) const override;
+};
+
+// Expression statement
+class ExpressionStatement : public Statement {
+private:
+    ExprPtr expression;
+public:
+    explicit ExpressionStatement(ExprPtr expr);
+    void print(int indent) const override;
+};
+
+class BlockStatement : public Statement {
+private:
+    std::vector<StmtPtr> statements;
+
+public:
+    explicit BlockStatement(std::vector<Statement*>& stmts);
+    const std::vector<StmtPtr>& getStatements() const;
+    void print(int indent) const override;
+};
+
+class AssignmentExpression : public Expression {
+private:
+    std::unique_ptr<Variable> lhs;
+    ExprPtr rhs;
+
+public:
+    AssignmentExpression(Variable* l, ExprPtr r);
+    ~AssignmentExpression();
+    std::string getType() const override;  // Added missing override
+    Expression* clone() const override;    // Added missing override
+    void print(int indent = 0) const override;
+};

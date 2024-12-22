@@ -116,3 +116,97 @@ void ReturnStatement::print(int indent) const {
         expression->print(indent + 1);
     }
 }
+
+// IfStatement implementations
+IfStatement::IfStatement(ExprPtr cond, StmtPtr then_stmt, StmtPtr else_stmt)
+    : condition(std::move(cond)), then_block(std::move(then_stmt)), else_block(std::move(else_stmt)) {}
+
+const Expression* IfStatement::getCondition() const { return condition.get(); }
+const Statement* IfStatement::getThenBlock() const { return then_block.get(); }
+const Statement* IfStatement::getElseBlock() const { return else_block.get(); }
+
+void IfStatement::print(int indent) const {
+    printIndent(indent);
+    std::cout << "If Statement" << std::endl;
+    condition->print(indent + 1);
+    then_block->print(indent + 1);
+    if (else_block) {
+        printIndent(indent);
+        std::cout << "Else" << std::endl;
+        else_block->print(indent + 1);
+    }
+}
+
+// BlockStatement implementations
+BlockStatement::BlockStatement(std::vector<Statement*>& stmts) {
+    statements.reserve(stmts.size());
+    for (auto* stmt : stmts) {
+        statements.push_back(StmtPtr(stmt));
+    }
+}
+
+const std::vector<StmtPtr>& BlockStatement::getStatements() const { 
+    return statements; 
+}
+
+void BlockStatement::print(int indent) const {
+    printIndent(indent);
+    std::cout << "Block Statement" << std::endl;
+    for (const auto& stmt : statements) {
+        stmt->print(indent + 1);
+    }
+}
+
+// PrintStatement implementations
+PrintStatement::PrintStatement(Expression* expr) : expression(expr) {}
+void PrintStatement::print(int indent) const {
+    printIndent(indent);
+    std::cout << "Print Statement" << std::endl;
+    expression->print(indent + 1);
+}
+
+// WhileStatement implementations
+WhileStatement::WhileStatement(ExprPtr cond, StmtPtr b) : condition(std::move(cond)), body(std::move(b)) {}
+void WhileStatement::print(int indent) const {
+    printIndent(indent);
+    std::cout << "While Statement" << std::endl;
+    condition->print(indent + 1);
+    body->print(indent + 1);
+}
+
+// ExpressionStatement implementations
+ExpressionStatement::ExpressionStatement(ExprPtr expr) : expression(std::move(expr)) {}
+void ExpressionStatement::print(int indent) const {
+    printIndent(indent);
+    std::cout << "Expression Statement" << std::endl;
+    expression->print(indent + 1);
+}
+
+AssignmentExpression::AssignmentExpression(Variable* l, ExprPtr r)
+    : lhs(l), rhs(std::move(r)) {}
+
+AssignmentExpression::~AssignmentExpression() {
+    delete lhs.get();
+}
+
+std::string AssignmentExpression::getType() const {
+    return rhs->getType();
+}
+
+Expression* AssignmentExpression::clone() const {
+    return new AssignmentExpression(
+        static_cast<Variable*>(lhs->clone()),
+        ExprPtr(rhs->clone())
+    );
+}
+
+void AssignmentExpression::print(int indent) const {
+    printIndent(indent);
+    std::cout << "Assignment:" << std::endl;
+    printIndent(indent + 1);
+    std::cout << "LHS:" << std::endl;
+    lhs->print(indent + 2);
+    printIndent(indent + 1);
+    std::cout << "RHS:" << std::endl;
+    rhs->print(indent + 2);
+}
