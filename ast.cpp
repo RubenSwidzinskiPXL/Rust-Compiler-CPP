@@ -79,38 +79,40 @@ void LetStatement::print(int indent) const {
     initializer->print(indent + 1);
 }
 
+Statement* LetStatement::clone() const {
+    return new LetStatement(
+        name,
+        is_mutable,
+        ExprPtr(initializer->clone())
+    );
+}
+
 // FunctionDefinition implementations
-FunctionDefinition::FunctionDefinition(const std::string& n, 
-                                     const std::vector<std::string>& param_names,
-                                     const std::string& ret_type, 
-                                     std::vector<StmtPtr> b)
-    : name(n), return_type(ret_type), body(std::move(b)) {
-    parameters.reserve(param_names.size());
-    for (const auto& param : param_names) {
-        parameters.emplace_back(param, "int");
+FunctionDefinition::FunctionDefinition(const std::string& n,
+                                     const std::vector<std::string>& params,
+                                     const std::string& ret_type,
+                                     std::vector<std::unique_ptr<Statement>> b)
+    : name(n), parameters(params), return_type(ret_type), body(std::move(b)) {}
+
+Statement* FunctionDefinition::clone() const {
+    std::vector<std::unique_ptr<Statement>> new_body;
+    for (const auto& stmt : body) {
+        new_body.push_back(std::unique_ptr<Statement>(stmt->clone()));
     }
+    return new FunctionDefinition(name, parameters, return_type, std::move(new_body));
 }
 
 const std::string& FunctionDefinition::getName() const { return name; }
+const std::vector<std::string>& FunctionDefinition::getParameters() const { return parameters; }
 const std::string& FunctionDefinition::getReturnType() const { return return_type; }
-const std::vector<StmtPtr>& FunctionDefinition::getBody() const { return body; }
-const std::vector<std::pair<std::string, std::string>>& FunctionDefinition::getParameters() const { return parameters; }
-
-std::string FunctionDefinition::getParameterType(const std::string& param_name) const {
-    for (const auto& param : parameters) {
-        if (param.first == param_name) {
-            return param.second;
-        }
-    }
-    throw std::runtime_error("Parameter " + param_name + " not found");
-}
+const std::vector<std::unique_ptr<Statement>>& FunctionDefinition::getBody() const { return body; }
 
 void FunctionDefinition::print(int indent) const {
     printIndent(indent);
     std::cout << "Function: " << name << " -> " << return_type << std::endl;
     for (const auto& param : parameters) {
         printIndent(indent + 1);
-        std::cout << "Param: " << param.first << ": " << param.second << std::endl;
+        std::cout << "Param: " << param << std::endl;
     }
     for (const auto& stmt : body) {
         if (stmt) {
@@ -128,6 +130,12 @@ void ReturnStatement::print(int indent) const {
     if (expression) {
         expression->print(indent + 1);
     }
+}
+
+Statement* ReturnStatement::clone() const {
+    return new ReturnStatement(
+        expression ? ExprPtr(expression->clone()) : nullptr
+    );
 }
 
 // IfStatement implementations
@@ -150,12 +158,28 @@ void IfStatement::print(int indent) const {
     }
 }
 
+Statement* IfStatement::clone() const {
+    return new IfStatement(
+        ExprPtr(condition->clone()),
+        std::unique_ptr<Statement>(then_block->clone()),
+        else_block ? std::unique_ptr<Statement>(else_block->clone()) : nullptr
+    );
+}
+
 // BlockStatement implementations
-BlockStatement::BlockStatement(std::vector<StmtPtr> stmts)
+BlockStatement::BlockStatement(std::vector<std::unique_ptr<Statement>> stmts)
     : statements(std::move(stmts)) {}
 
-const std::vector<StmtPtr>& BlockStatement::getStatements() const { 
-    return statements; 
+Statement* BlockStatement::clone() const {
+    std::vector<std::unique_ptr<Statement>> new_stmts;
+    for (const auto& stmt : statements) {
+        new_stmts.push_back(std::unique_ptr<Statement>(stmt->clone()));
+    }
+    return new BlockStatement(std::move(new_stmts));
+}
+
+const std::vector<std::unique_ptr<Statement>>& BlockStatement::getStatements() const {
+    return statements;
 }
 
 void BlockStatement::print(int indent) const {
@@ -178,6 +202,10 @@ void PrintStatement::print(int indent) const {
     expression->print(indent + 1);
 }
 
+Statement* PrintStatement::clone() const {
+    return new PrintStatement(ExprPtr(expression->clone()));
+}
+
 // WhileStatement implementations
 WhileStatement::WhileStatement(ExprPtr cond, StmtPtr b) : condition(std::move(cond)), body(std::move(b)) {}
 void WhileStatement::print(int indent) const {
@@ -187,12 +215,23 @@ void WhileStatement::print(int indent) const {
     body->print(indent + 1);
 }
 
+Statement* WhileStatement::clone() const {
+    return new WhileStatement(
+        ExprPtr(condition->clone()),
+        std::unique_ptr<Statement>(body->clone())
+    );
+}
+
 // ExpressionStatement implementations
 ExpressionStatement::ExpressionStatement(ExprPtr expr) : expression(std::move(expr)) {}
 void ExpressionStatement::print(int indent) const {
     printIndent(indent);
     std::cout << "Expression Statement" << std::endl;
     expression->print(indent + 1);
+}
+
+Statement* ExpressionStatement::clone() const {
+    return new ExpressionStatement(ExprPtr(expression->clone()));
 }
 
 AssignmentExpression::AssignmentExpression(ExprPtr l, ExprPtr r)

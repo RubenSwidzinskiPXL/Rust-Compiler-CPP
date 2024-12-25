@@ -51,11 +51,8 @@ extern int yydebug;
     #include <string>
     #include <map>
     #include "ast.h"
-    inline void free_string(std::string* str) {
-        delete str;
-    }
 
-#line 59 "build/yaccfile.tab.hpp"
+#line 56 "build/yaccfile.tab.hpp"
 
 /* Token kinds.  */
 #ifndef YYTOKENTYPE
@@ -116,7 +113,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 63 "yaccfile.grm"
+#line 69 "yaccfile.grm"
 
     std::string* str;
     int num;
@@ -127,7 +124,7 @@ union YYSTYPE
     std::vector<std::string>* param_list;
     std::string* op;
 
-#line 131 "build/yaccfile.tab.hpp"
+#line 128 "build/yaccfile.tab.hpp"
 
 };
 typedef union YYSTYPE YYSTYPE;

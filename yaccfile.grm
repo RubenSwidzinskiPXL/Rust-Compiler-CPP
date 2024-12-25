@@ -3,9 +3,6 @@
     #include <string>
     #include <map>
     #include "ast.h"
-    inline void free_string(std::string* str) {
-        delete str;
-    }
 }
 
 %{
@@ -22,11 +19,20 @@ ASTNode* root = nullptr;
 
 // Helper function to convert vector<Statement*> to BlockStatement
 Statement* createBlock(std::vector<Statement*>* statements) {
-    std::vector<StmtPtr> smartPtrs;
+    std::vector<std::unique_ptr<Statement>> smartPtrs;
     for (auto* stmt : *statements) {
-        smartPtrs.push_back(StmtPtr(stmt));
+        smartPtrs.push_back(std::unique_ptr<Statement>(stmt));
     }
     return new BlockStatement(std::move(smartPtrs));
+}
+
+// Helper function to convert unique_ptr vector to shared_ptr vector
+std::vector<std::unique_ptr<Statement>> convertStatements(const std::vector<std::unique_ptr<Statement>>& statements) {
+    std::vector<std::unique_ptr<Statement>> result;
+    for (const auto& stmt : statements) {
+        result.push_back(std::unique_ptr<Statement>(stmt->clone()));
+    }
+    return result;
 }
 
 void cleanup_ast() {
@@ -83,7 +89,7 @@ void cleanup_ast() {
 %type <op> binary_operator
 %type <str> STRING_LITERAL MACRO_CALL
 
-%destructor { free_string($$); } IDENTIFIER STRING_LITERAL type_specifier
+%destructor { delete $$; } IDENTIFIER STRING_LITERAL type_specifier
 %destructor { delete $$; } <expr>
 %destructor { delete $$; } <stmt>
 %destructor { 
@@ -153,18 +159,14 @@ let_statement
 
 function_definition
     : FN IDENTIFIER LPAREN parameter_list RPAREN block
-        { 
-            std::string fname(*$2);
-            std::vector<std::string> params;
-            if ($4) {
-                params = *$4;
+        {
+            if (auto blockStmt = dynamic_cast<BlockStatement*>($6)) {
+                std::vector<std::unique_ptr<Statement>> body;
+                for (const auto& stmt : blockStmt->getStatements()) {
+                    body.push_back(std::unique_ptr<Statement>(stmt->clone()));
+                }
+                $$ = new FunctionDefinition(*$2, *$4, "void", std::move(body));
             }
-            BlockStatement* blockStmt = dynamic_cast<BlockStatement*>($6);
-            std::vector<StmtPtr> body;
-            if (blockStmt) {
-                body = blockStmt->getStatements();
-            }
-            $$ = new FunctionDefinition(fname, params, "void", std::move(body));
             delete $2;
             delete $4;
             delete $6;
@@ -178,9 +180,11 @@ function_definition
                 params = *$4;
             }
             BlockStatement* blockStmt = dynamic_cast<BlockStatement*>($8);
-            std::vector<StmtPtr> body;
+            std::vector<std::unique_ptr<Statement>> body;
             if (blockStmt) {
-                body = blockStmt->getStatements();
+                for (const auto& stmt : blockStmt->getStatements()) {
+                    body.push_back(std::unique_ptr<Statement>(stmt->clone()));
+                }
             }
             $$ = new FunctionDefinition(fname, params, retType, std::move(body));
             delete $2;
@@ -192,9 +196,11 @@ function_definition
         {
             std::string fname(*$2);
             BlockStatement* blockStmt = dynamic_cast<BlockStatement*>($5);
-            std::vector<StmtPtr> body;
+            std::vector<std::unique_ptr<Statement>> body;
             if (blockStmt) {
-                body = blockStmt->getStatements();
+                for (const auto& stmt : blockStmt->getStatements()) {
+                    body.push_back(std::unique_ptr<Statement>(stmt->clone()));
+                }
             }
             $$ = new FunctionDefinition(fname, std::vector<std::string>(), "void", std::move(body));
             delete $2;
@@ -205,9 +211,11 @@ function_definition
             std::string fname(*$2);
             std::string retType(*$6);
             BlockStatement* blockStmt = dynamic_cast<BlockStatement*>($7);
-            std::vector<StmtPtr> body;
+            std::vector<std::unique_ptr<Statement>> body;
             if (blockStmt) {
-                body = blockStmt->getStatements();
+                for (const auto& stmt : blockStmt->getStatements()) {
+                    body.push_back(std::unique_ptr<Statement>(stmt->clone()));
+                }
             }
             $$ = new FunctionDefinition(fname, std::vector<std::string>(), retType, std::move(body));
             delete $2;
@@ -266,7 +274,17 @@ print_statement
     | PRINTSTRING expression SEMICOLON
         { $$ = new PrintStatement(ExprPtr($2)); }
     | MACRO_CALL LPAREN STRING_LITERAL RPAREN SEMICOLON
-        { $$ = new PrintStatement(ExprPtr(new Variable(*$3))); delete $3; }
+        { 
+            // Extract variable name from "{varname}" format
+            std::string var_name = *$3;
+            if (var_name.size() >= 2 && var_name.front() == '{' && var_name.back() == '}') {
+                var_name = var_name.substr(1, var_name.length() - 2);
+                $$ = new PrintStatement(ExprPtr(new Variable(var_name))); 
+            } else {
+                $$ = new PrintStatement(ExprPtr(new Variable(*$3))); 
+            }
+            delete $3; 
+        }
     ;
 
 if_statement

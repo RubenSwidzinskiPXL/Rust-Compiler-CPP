@@ -67,7 +67,7 @@
 
 
 /* First part of user prologue.  */
-#line 11 "yaccfile.grm"
+#line 8 "yaccfile.grm"
 
 #include <iostream>
 #include <string>
@@ -82,11 +82,20 @@ ASTNode* root = nullptr;
 
 // Helper function to convert vector<Statement*> to BlockStatement
 Statement* createBlock(std::vector<Statement*>* statements) {
-    std::vector<StmtPtr> smartPtrs;
+    std::vector<std::unique_ptr<Statement>> smartPtrs;
     for (auto* stmt : *statements) {
-        smartPtrs.push_back(StmtPtr(stmt));
+        smartPtrs.push_back(std::unique_ptr<Statement>(stmt));
     }
     return new BlockStatement(std::move(smartPtrs));
+}
+
+// Helper function to convert unique_ptr vector to shared_ptr vector
+std::vector<std::unique_ptr<Statement>> convertStatements(const std::vector<std::unique_ptr<Statement>>& statements) {
+    std::vector<std::unique_ptr<Statement>> result;
+    for (const auto& stmt : statements) {
+        result.push_back(std::unique_ptr<Statement>(stmt->clone()));
+    }
+    return result;
 }
 
 void cleanup_ast() {
@@ -96,7 +105,7 @@ void cleanup_ast() {
     }
 }
 
-#line 100 "build/yaccfile.tab.cpp"
+#line 109 "build/yaccfile.tab.cpp"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -574,12 +583,12 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,    98,    98,   105,   109,   116,   117,   118,   119,   120,
-     121,   122,   126,   133,   140,   146,   155,   172,   191,   203,
-     220,   229,   240,   244,   249,   255,   264,   266,   268,   273,
-     275,   280,   285,   287,   292,   297,   299,   301,   303,   305,
-     311,   320,   333,   349,   350,   351,   352,   353,   354,   355,
-     356,   357,   358,   359,   360,   361
+       0,   104,   104,   111,   115,   122,   123,   124,   125,   126,
+     127,   128,   132,   139,   146,   152,   161,   174,   195,   209,
+     228,   237,   248,   252,   257,   263,   272,   274,   276,   291,
+     293,   298,   303,   305,   310,   315,   317,   319,   321,   323,
+     329,   338,   351,   367,   368,   369,   370,   371,   372,   373,
+     374,   375,   376,   377,   378,   379
 };
 #endif
 
@@ -994,96 +1003,96 @@ yydestruct (const char *yymsg,
   switch (yykind)
     {
     case YYSYMBOL_IDENTIFIER: /* IDENTIFIER  */
-#line 86 "yaccfile.grm"
-            { free_string(((*yyvaluep).str)); }
-#line 1000 "build/yaccfile.tab.cpp"
+#line 92 "yaccfile.grm"
+            { delete ((*yyvaluep).str); }
+#line 1009 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_STRING_LITERAL: /* STRING_LITERAL  */
-#line 86 "yaccfile.grm"
-            { free_string(((*yyvaluep).str)); }
-#line 1006 "build/yaccfile.tab.cpp"
+#line 92 "yaccfile.grm"
+            { delete ((*yyvaluep).str); }
+#line 1015 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_statement_list: /* statement_list  */
-#line 89 "yaccfile.grm"
+#line 95 "yaccfile.grm"
             { 
     for (auto* stmt : *((*yyvaluep).stmt_list)) delete stmt;
     delete ((*yyvaluep).stmt_list);
 }
-#line 1015 "build/yaccfile.tab.cpp"
+#line 1024 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_statement: /* statement  */
-#line 88 "yaccfile.grm"
+#line 94 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
-#line 1021 "build/yaccfile.tab.cpp"
+#line 1030 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_let_statement: /* let_statement  */
-#line 88 "yaccfile.grm"
+#line 94 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
-#line 1027 "build/yaccfile.tab.cpp"
+#line 1036 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_function_definition: /* function_definition  */
-#line 88 "yaccfile.grm"
+#line 94 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
-#line 1033 "build/yaccfile.tab.cpp"
+#line 1042 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_parameter_list: /* parameter_list  */
-#line 93 "yaccfile.grm"
+#line 99 "yaccfile.grm"
             { delete ((*yyvaluep).param_list); }
-#line 1039 "build/yaccfile.tab.cpp"
+#line 1048 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_type_specifier: /* type_specifier  */
-#line 86 "yaccfile.grm"
-            { free_string(((*yyvaluep).str)); }
-#line 1045 "build/yaccfile.tab.cpp"
+#line 92 "yaccfile.grm"
+            { delete ((*yyvaluep).str); }
+#line 1054 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_block: /* block  */
-#line 88 "yaccfile.grm"
+#line 94 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
-#line 1051 "build/yaccfile.tab.cpp"
+#line 1060 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_print_statement: /* print_statement  */
-#line 88 "yaccfile.grm"
+#line 94 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
-#line 1057 "build/yaccfile.tab.cpp"
+#line 1066 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_if_statement: /* if_statement  */
-#line 88 "yaccfile.grm"
+#line 94 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
-#line 1063 "build/yaccfile.tab.cpp"
+#line 1072 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_while_statement: /* while_statement  */
-#line 88 "yaccfile.grm"
+#line 94 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
-#line 1069 "build/yaccfile.tab.cpp"
+#line 1078 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_return_statement: /* return_statement  */
-#line 88 "yaccfile.grm"
+#line 94 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
-#line 1075 "build/yaccfile.tab.cpp"
+#line 1084 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_expression_statement: /* expression_statement  */
-#line 88 "yaccfile.grm"
+#line 94 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
-#line 1081 "build/yaccfile.tab.cpp"
+#line 1090 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_expression: /* expression  */
-#line 87 "yaccfile.grm"
+#line 93 "yaccfile.grm"
             { delete ((*yyvaluep).expr); }
-#line 1087 "build/yaccfile.tab.cpp"
+#line 1096 "build/yaccfile.tab.cpp"
         break;
 
       default:
@@ -1351,139 +1360,135 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* program: statement_list  */
-#line 98 "yaccfile.grm"
+#line 104 "yaccfile.grm"
                         { 
         root = createBlock((yyvsp[0].stmt_list)); 
         delete (yyvsp[0].stmt_list);
     }
-#line 1360 "build/yaccfile.tab.cpp"
+#line 1369 "build/yaccfile.tab.cpp"
     break;
 
   case 3: /* statement_list: statement  */
-#line 105 "yaccfile.grm"
+#line 111 "yaccfile.grm"
                        { 
         (yyval.stmt_list) = new std::vector<Statement*>();
         (yyval.stmt_list)->push_back((yyvsp[0].stmt)); 
     }
-#line 1369 "build/yaccfile.tab.cpp"
+#line 1378 "build/yaccfile.tab.cpp"
     break;
 
   case 4: /* statement_list: statement_list statement  */
-#line 109 "yaccfile.grm"
+#line 115 "yaccfile.grm"
                                { 
         (yyvsp[-1].stmt_list)->push_back((yyvsp[0].stmt)); 
         (yyval.stmt_list) = (yyvsp[-1].stmt_list); 
     }
-#line 1378 "build/yaccfile.tab.cpp"
+#line 1387 "build/yaccfile.tab.cpp"
     break;
 
   case 5: /* statement: let_statement  */
-#line 116 "yaccfile.grm"
+#line 122 "yaccfile.grm"
                           { (yyval.stmt) = (yyvsp[0].stmt); }
-#line 1384 "build/yaccfile.tab.cpp"
+#line 1393 "build/yaccfile.tab.cpp"
     break;
 
   case 6: /* statement: function_definition  */
-#line 117 "yaccfile.grm"
+#line 123 "yaccfile.grm"
                           { (yyval.stmt) = (yyvsp[0].stmt); }
-#line 1390 "build/yaccfile.tab.cpp"
+#line 1399 "build/yaccfile.tab.cpp"
     break;
 
   case 7: /* statement: expression_statement  */
-#line 118 "yaccfile.grm"
+#line 124 "yaccfile.grm"
                            { (yyval.stmt) = (yyvsp[0].stmt); }
-#line 1396 "build/yaccfile.tab.cpp"
+#line 1405 "build/yaccfile.tab.cpp"
     break;
 
   case 8: /* statement: print_statement  */
-#line 119 "yaccfile.grm"
+#line 125 "yaccfile.grm"
                           { (yyval.stmt) = (yyvsp[0].stmt); }
-#line 1402 "build/yaccfile.tab.cpp"
+#line 1411 "build/yaccfile.tab.cpp"
     break;
 
   case 9: /* statement: if_statement  */
-#line 120 "yaccfile.grm"
+#line 126 "yaccfile.grm"
                           { (yyval.stmt) = (yyvsp[0].stmt); }
-#line 1408 "build/yaccfile.tab.cpp"
+#line 1417 "build/yaccfile.tab.cpp"
     break;
 
   case 10: /* statement: while_statement  */
-#line 121 "yaccfile.grm"
+#line 127 "yaccfile.grm"
                           { (yyval.stmt) = (yyvsp[0].stmt); }
-#line 1414 "build/yaccfile.tab.cpp"
+#line 1423 "build/yaccfile.tab.cpp"
     break;
 
   case 11: /* statement: return_statement  */
-#line 122 "yaccfile.grm"
+#line 128 "yaccfile.grm"
                           { (yyval.stmt) = (yyvsp[0].stmt); }
-#line 1420 "build/yaccfile.tab.cpp"
+#line 1429 "build/yaccfile.tab.cpp"
     break;
 
   case 12: /* let_statement: LET MUT IDENTIFIER COLON type_specifier EQ expression SEMICOLON  */
-#line 127 "yaccfile.grm"
+#line 133 "yaccfile.grm"
         { 
             std::string name(*(yyvsp[-5].str));
             (yyval.stmt) = new LetStatement(name, true, ExprPtr((yyvsp[-1].expr))); 
             delete (yyvsp[-5].str);
             delete (yyvsp[-3].str);
         }
-#line 1431 "build/yaccfile.tab.cpp"
+#line 1440 "build/yaccfile.tab.cpp"
     break;
 
   case 13: /* let_statement: LET IDENTIFIER COLON type_specifier EQ expression SEMICOLON  */
-#line 134 "yaccfile.grm"
+#line 140 "yaccfile.grm"
         { 
             std::string name(*(yyvsp[-5].str));
             (yyval.stmt) = new LetStatement(name, false, ExprPtr((yyvsp[-1].expr))); 
             delete (yyvsp[-5].str);
             delete (yyvsp[-3].str);
         }
-#line 1442 "build/yaccfile.tab.cpp"
+#line 1451 "build/yaccfile.tab.cpp"
     break;
 
   case 14: /* let_statement: LET MUT IDENTIFIER EQ expression SEMICOLON  */
-#line 141 "yaccfile.grm"
+#line 147 "yaccfile.grm"
         { 
             std::string name(*(yyvsp[-3].str));
             (yyval.stmt) = new LetStatement(name, true, ExprPtr((yyvsp[-1].expr))); 
             delete (yyvsp[-3].str);
         }
-#line 1452 "build/yaccfile.tab.cpp"
+#line 1461 "build/yaccfile.tab.cpp"
     break;
 
   case 15: /* let_statement: LET IDENTIFIER EQ expression SEMICOLON  */
-#line 147 "yaccfile.grm"
+#line 153 "yaccfile.grm"
         { 
             std::string name(*(yyvsp[-3].str));
             (yyval.stmt) = new LetStatement(name, false, ExprPtr((yyvsp[-1].expr))); 
             delete (yyvsp[-3].str);
         }
-#line 1462 "build/yaccfile.tab.cpp"
+#line 1471 "build/yaccfile.tab.cpp"
     break;
 
   case 16: /* function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN block  */
-#line 156 "yaccfile.grm"
-        { 
-            std::string fname(*(yyvsp[-4].str));
-            std::vector<std::string> params;
-            if ((yyvsp[-2].param_list)) {
-                params = *(yyvsp[-2].param_list);
+#line 162 "yaccfile.grm"
+        {
+            if (auto blockStmt = dynamic_cast<BlockStatement*>((yyvsp[0].stmt))) {
+                std::vector<std::unique_ptr<Statement>> body;
+                for (const auto& stmt : blockStmt->getStatements()) {
+                    body.push_back(std::unique_ptr<Statement>(stmt->clone()));
+                }
+                (yyval.stmt) = new FunctionDefinition(*(yyvsp[-4].str), *(yyvsp[-2].param_list), "void", std::move(body));
             }
-            BlockStatement* blockStmt = dynamic_cast<BlockStatement*>((yyvsp[0].stmt));
-            std::vector<StmtPtr> body;
-            if (blockStmt) {
-                body = blockStmt->getStatements();
-            }
-            (yyval.stmt) = new FunctionDefinition(fname, params, "void", std::move(body));
             delete (yyvsp[-4].str);
             delete (yyvsp[-2].param_list);
             delete (yyvsp[0].stmt);
         }
-#line 1483 "build/yaccfile.tab.cpp"
+#line 1488 "build/yaccfile.tab.cpp"
     break;
 
   case 17: /* function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block  */
-#line 173 "yaccfile.grm"
+#line 175 "yaccfile.grm"
         { 
             std::string fname(*(yyvsp[-6].str));
             std::string retType(*(yyvsp[-1].str));
@@ -1492,9 +1497,11 @@ yyreduce:
                 params = *(yyvsp[-4].param_list);
             }
             BlockStatement* blockStmt = dynamic_cast<BlockStatement*>((yyvsp[0].stmt));
-            std::vector<StmtPtr> body;
+            std::vector<std::unique_ptr<Statement>> body;
             if (blockStmt) {
-                body = blockStmt->getStatements();
+                for (const auto& stmt : blockStmt->getStatements()) {
+                    body.push_back(std::unique_ptr<Statement>(stmt->clone()));
+                }
             }
             (yyval.stmt) = new FunctionDefinition(fname, params, retType, std::move(body));
             delete (yyvsp[-6].str);
@@ -1502,45 +1509,49 @@ yyreduce:
             delete (yyvsp[-1].str);
             delete (yyvsp[0].stmt);
         }
-#line 1506 "build/yaccfile.tab.cpp"
+#line 1513 "build/yaccfile.tab.cpp"
     break;
 
   case 18: /* function_definition: FN IDENTIFIER LPAREN RPAREN block  */
-#line 192 "yaccfile.grm"
+#line 196 "yaccfile.grm"
         {
             std::string fname(*(yyvsp[-3].str));
             BlockStatement* blockStmt = dynamic_cast<BlockStatement*>((yyvsp[0].stmt));
-            std::vector<StmtPtr> body;
+            std::vector<std::unique_ptr<Statement>> body;
             if (blockStmt) {
-                body = blockStmt->getStatements();
+                for (const auto& stmt : blockStmt->getStatements()) {
+                    body.push_back(std::unique_ptr<Statement>(stmt->clone()));
+                }
             }
             (yyval.stmt) = new FunctionDefinition(fname, std::vector<std::string>(), "void", std::move(body));
             delete (yyvsp[-3].str);
             delete (yyvsp[0].stmt);
         }
-#line 1522 "build/yaccfile.tab.cpp"
+#line 1531 "build/yaccfile.tab.cpp"
     break;
 
   case 19: /* function_definition: FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block  */
-#line 204 "yaccfile.grm"
+#line 210 "yaccfile.grm"
         {
             std::string fname(*(yyvsp[-5].str));
             std::string retType(*(yyvsp[-1].str));
             BlockStatement* blockStmt = dynamic_cast<BlockStatement*>((yyvsp[0].stmt));
-            std::vector<StmtPtr> body;
+            std::vector<std::unique_ptr<Statement>> body;
             if (blockStmt) {
-                body = blockStmt->getStatements();
+                for (const auto& stmt : blockStmt->getStatements()) {
+                    body.push_back(std::unique_ptr<Statement>(stmt->clone()));
+                }
             }
             (yyval.stmt) = new FunctionDefinition(fname, std::vector<std::string>(), retType, std::move(body));
             delete (yyvsp[-5].str);
             delete (yyvsp[-1].str);
             delete (yyvsp[0].stmt);
         }
-#line 1540 "build/yaccfile.tab.cpp"
+#line 1551 "build/yaccfile.tab.cpp"
     break;
 
   case 20: /* parameter_list: IDENTIFIER  */
-#line 221 "yaccfile.grm"
+#line 229 "yaccfile.grm"
         { 
             auto params = new std::vector<std::string>();
             if ((yyvsp[0].str) != nullptr) {
@@ -1549,11 +1560,11 @@ yyreduce:
             }
             (yyval.param_list) = params;
         }
-#line 1553 "build/yaccfile.tab.cpp"
+#line 1564 "build/yaccfile.tab.cpp"
     break;
 
   case 21: /* parameter_list: parameter_list COMMA IDENTIFIER  */
-#line 230 "yaccfile.grm"
+#line 238 "yaccfile.grm"
         { 
             if ((yyvsp[0].str) != nullptr) {
                 (yyvsp[-2].param_list)->push_back(*(yyvsp[0].str));
@@ -1561,134 +1572,144 @@ yyreduce:
             }
             (yyval.param_list) = (yyvsp[-2].param_list);
         }
-#line 1565 "build/yaccfile.tab.cpp"
+#line 1576 "build/yaccfile.tab.cpp"
     break;
 
   case 22: /* type_specifier: IDENTIFIER  */
-#line 240 "yaccfile.grm"
+#line 248 "yaccfile.grm"
                     { (yyval.str) = (yyvsp[0].str); }
-#line 1571 "build/yaccfile.tab.cpp"
+#line 1582 "build/yaccfile.tab.cpp"
     break;
 
   case 23: /* block: LBRACE statement_list RBRACE  */
-#line 245 "yaccfile.grm"
+#line 253 "yaccfile.grm"
         { 
             (yyval.stmt) = createBlock((yyvsp[-1].stmt_list));
             delete (yyvsp[-1].stmt_list);
         }
-#line 1580 "build/yaccfile.tab.cpp"
+#line 1591 "build/yaccfile.tab.cpp"
     break;
 
   case 24: /* block: LBRACE statement_list expression RBRACE  */
-#line 250 "yaccfile.grm"
+#line 258 "yaccfile.grm"
         { 
             (yyvsp[-2].stmt_list)->push_back(new ExpressionStatement(ExprPtr((yyvsp[-1].expr))));
             (yyval.stmt) = createBlock((yyvsp[-2].stmt_list));
             delete (yyvsp[-2].stmt_list);
         }
-#line 1590 "build/yaccfile.tab.cpp"
+#line 1601 "build/yaccfile.tab.cpp"
     break;
 
   case 25: /* block: LBRACE RBRACE  */
-#line 256 "yaccfile.grm"
+#line 264 "yaccfile.grm"
         { 
             auto empty_list = new std::vector<Statement*>();
             (yyval.stmt) = createBlock(empty_list);
             delete empty_list;
         }
-#line 1600 "build/yaccfile.tab.cpp"
+#line 1611 "build/yaccfile.tab.cpp"
     break;
 
   case 26: /* print_statement: PRINTVAR IDENTIFIER SEMICOLON  */
-#line 265 "yaccfile.grm"
+#line 273 "yaccfile.grm"
         { (yyval.stmt) = new PrintStatement(ExprPtr(new Variable(*(yyvsp[-1].str)))); delete (yyvsp[-1].str); }
-#line 1606 "build/yaccfile.tab.cpp"
+#line 1617 "build/yaccfile.tab.cpp"
     break;
 
   case 27: /* print_statement: PRINTSTRING expression SEMICOLON  */
-#line 267 "yaccfile.grm"
+#line 275 "yaccfile.grm"
         { (yyval.stmt) = new PrintStatement(ExprPtr((yyvsp[-1].expr))); }
-#line 1612 "build/yaccfile.tab.cpp"
+#line 1623 "build/yaccfile.tab.cpp"
     break;
 
   case 28: /* print_statement: MACRO_CALL LPAREN STRING_LITERAL RPAREN SEMICOLON  */
-#line 269 "yaccfile.grm"
-        { (yyval.stmt) = new PrintStatement(ExprPtr(new Variable(*(yyvsp[-2].str)))); delete (yyvsp[-2].str); }
-#line 1618 "build/yaccfile.tab.cpp"
+#line 277 "yaccfile.grm"
+        { 
+            // Extract variable name from "{varname}" format
+            std::string var_name = *(yyvsp[-2].str);
+            if (var_name.size() >= 2 && var_name.front() == '{' && var_name.back() == '}') {
+                var_name = var_name.substr(1, var_name.length() - 2);
+                (yyval.stmt) = new PrintStatement(ExprPtr(new Variable(var_name))); 
+            } else {
+                (yyval.stmt) = new PrintStatement(ExprPtr(new Variable(*(yyvsp[-2].str)))); 
+            }
+            delete (yyvsp[-2].str); 
+        }
+#line 1639 "build/yaccfile.tab.cpp"
     break;
 
   case 29: /* if_statement: IF LPAREN expression RPAREN block  */
-#line 274 "yaccfile.grm"
+#line 292 "yaccfile.grm"
         { (yyval.stmt) = new IfStatement(ExprPtr((yyvsp[-2].expr)), StmtPtr((yyvsp[0].stmt)), nullptr); }
-#line 1624 "build/yaccfile.tab.cpp"
+#line 1645 "build/yaccfile.tab.cpp"
     break;
 
   case 30: /* if_statement: IF LPAREN expression RPAREN block ELSE block  */
-#line 276 "yaccfile.grm"
+#line 294 "yaccfile.grm"
         { (yyval.stmt) = new IfStatement(ExprPtr((yyvsp[-4].expr)), StmtPtr((yyvsp[-2].stmt)), StmtPtr((yyvsp[0].stmt))); }
-#line 1630 "build/yaccfile.tab.cpp"
+#line 1651 "build/yaccfile.tab.cpp"
     break;
 
   case 31: /* while_statement: WHILE LPAREN expression RPAREN block  */
-#line 281 "yaccfile.grm"
+#line 299 "yaccfile.grm"
         { (yyval.stmt) = new WhileStatement(ExprPtr((yyvsp[-2].expr)), StmtPtr((yyvsp[0].stmt))); }
-#line 1636 "build/yaccfile.tab.cpp"
+#line 1657 "build/yaccfile.tab.cpp"
     break;
 
   case 32: /* return_statement: RETURN expression SEMICOLON  */
-#line 286 "yaccfile.grm"
+#line 304 "yaccfile.grm"
         { (yyval.stmt) = new ReturnStatement(ExprPtr((yyvsp[-1].expr))); }
-#line 1642 "build/yaccfile.tab.cpp"
+#line 1663 "build/yaccfile.tab.cpp"
     break;
 
   case 33: /* return_statement: RETURN SEMICOLON  */
-#line 288 "yaccfile.grm"
+#line 306 "yaccfile.grm"
         { (yyval.stmt) = new ReturnStatement(nullptr); }
-#line 1648 "build/yaccfile.tab.cpp"
+#line 1669 "build/yaccfile.tab.cpp"
     break;
 
   case 34: /* expression_statement: expression SEMICOLON  */
-#line 293 "yaccfile.grm"
+#line 311 "yaccfile.grm"
         { (yyval.stmt) = new ExpressionStatement(ExprPtr((yyvsp[-1].expr))); }
-#line 1654 "build/yaccfile.tab.cpp"
+#line 1675 "build/yaccfile.tab.cpp"
     break;
 
   case 35: /* expression: DEC_LITERAL  */
-#line 298 "yaccfile.grm"
+#line 316 "yaccfile.grm"
         { (yyval.expr) = new IntegerLiteral((yyvsp[0].num)); }
-#line 1660 "build/yaccfile.tab.cpp"
+#line 1681 "build/yaccfile.tab.cpp"
     break;
 
   case 36: /* expression: TRUE  */
-#line 300 "yaccfile.grm"
+#line 318 "yaccfile.grm"
         { (yyval.expr) = new BooleanLiteral(true); }
-#line 1666 "build/yaccfile.tab.cpp"
+#line 1687 "build/yaccfile.tab.cpp"
     break;
 
   case 37: /* expression: FALSE  */
-#line 302 "yaccfile.grm"
+#line 320 "yaccfile.grm"
         { (yyval.expr) = new BooleanLiteral(false); }
-#line 1672 "build/yaccfile.tab.cpp"
+#line 1693 "build/yaccfile.tab.cpp"
     break;
 
   case 38: /* expression: IDENTIFIER  */
-#line 304 "yaccfile.grm"
+#line 322 "yaccfile.grm"
         { (yyval.expr) = new Variable(*(yyvsp[0].str)); delete (yyvsp[0].str); }
-#line 1678 "build/yaccfile.tab.cpp"
+#line 1699 "build/yaccfile.tab.cpp"
     break;
 
   case 39: /* expression: IDENTIFIER EQ expression  */
-#line 306 "yaccfile.grm"
+#line 324 "yaccfile.grm"
         { 
             auto var = ExprPtr(new Variable(*(yyvsp[-2].str)));
             (yyval.expr) = new AssignmentExpression(var, ExprPtr((yyvsp[0].expr)));
             delete (yyvsp[-2].str);
         }
-#line 1688 "build/yaccfile.tab.cpp"
+#line 1709 "build/yaccfile.tab.cpp"
     break;
 
   case 40: /* expression: expression binary_operator expression  */
-#line 312 "yaccfile.grm"
+#line 330 "yaccfile.grm"
         { 
             (yyval.expr) = new BinaryOperation(
                 ExprPtr((yyvsp[-2].expr)),
@@ -1697,11 +1718,11 @@ yyreduce:
             );
             delete (yyvsp[-1].op);
         }
-#line 1701 "build/yaccfile.tab.cpp"
+#line 1722 "build/yaccfile.tab.cpp"
     break;
 
   case 41: /* expression: IDENTIFIER PLUSEQ expression  */
-#line 321 "yaccfile.grm"
+#line 339 "yaccfile.grm"
         { 
             std::string name(*(yyvsp[-2].str));
             (yyval.expr) = new AssignmentExpression(
@@ -1714,11 +1735,11 @@ yyreduce:
             );
             delete (yyvsp[-2].str);
         }
-#line 1718 "build/yaccfile.tab.cpp"
+#line 1739 "build/yaccfile.tab.cpp"
     break;
 
   case 42: /* expression: IDENTIFIER MINUSEQ expression  */
-#line 334 "yaccfile.grm"
+#line 352 "yaccfile.grm"
         {
             std::string name(*(yyvsp[-2].str));
             (yyval.expr) = new AssignmentExpression(
@@ -1731,89 +1752,89 @@ yyreduce:
             );
             delete (yyvsp[-2].str);
         }
-#line 1735 "build/yaccfile.tab.cpp"
+#line 1756 "build/yaccfile.tab.cpp"
     break;
 
   case 43: /* binary_operator: PLUS  */
-#line 349 "yaccfile.grm"
+#line 367 "yaccfile.grm"
                 { (yyval.op) = new std::string("+"); }
-#line 1741 "build/yaccfile.tab.cpp"
+#line 1762 "build/yaccfile.tab.cpp"
     break;
 
   case 44: /* binary_operator: MINUS  */
-#line 350 "yaccfile.grm"
+#line 368 "yaccfile.grm"
                 { (yyval.op) = new std::string("-"); }
-#line 1747 "build/yaccfile.tab.cpp"
+#line 1768 "build/yaccfile.tab.cpp"
     break;
 
   case 45: /* binary_operator: STAR  */
-#line 351 "yaccfile.grm"
+#line 369 "yaccfile.grm"
                 { (yyval.op) = new std::string("*"); }
-#line 1753 "build/yaccfile.tab.cpp"
+#line 1774 "build/yaccfile.tab.cpp"
     break;
 
   case 46: /* binary_operator: SLASH  */
-#line 352 "yaccfile.grm"
+#line 370 "yaccfile.grm"
                 { (yyval.op) = new std::string("/"); }
-#line 1759 "build/yaccfile.tab.cpp"
+#line 1780 "build/yaccfile.tab.cpp"
     break;
 
   case 47: /* binary_operator: ANDAND  */
-#line 353 "yaccfile.grm"
+#line 371 "yaccfile.grm"
                 { (yyval.op) = new std::string("&&"); }
-#line 1765 "build/yaccfile.tab.cpp"
+#line 1786 "build/yaccfile.tab.cpp"
     break;
 
   case 48: /* binary_operator: OROR  */
-#line 354 "yaccfile.grm"
+#line 372 "yaccfile.grm"
                 { (yyval.op) = new std::string("||"); }
-#line 1771 "build/yaccfile.tab.cpp"
+#line 1792 "build/yaccfile.tab.cpp"
     break;
 
   case 49: /* binary_operator: GT  */
-#line 355 "yaccfile.grm"
+#line 373 "yaccfile.grm"
                 { (yyval.op) = new std::string(">"); }
-#line 1777 "build/yaccfile.tab.cpp"
+#line 1798 "build/yaccfile.tab.cpp"
     break;
 
   case 50: /* binary_operator: GE  */
-#line 356 "yaccfile.grm"
+#line 374 "yaccfile.grm"
                 { (yyval.op) = new std::string(">="); }
-#line 1783 "build/yaccfile.tab.cpp"
+#line 1804 "build/yaccfile.tab.cpp"
     break;
 
   case 51: /* binary_operator: LT  */
-#line 357 "yaccfile.grm"
+#line 375 "yaccfile.grm"
                 { (yyval.op) = new std::string("<"); }
-#line 1789 "build/yaccfile.tab.cpp"
+#line 1810 "build/yaccfile.tab.cpp"
     break;
 
   case 52: /* binary_operator: LE  */
-#line 358 "yaccfile.grm"
+#line 376 "yaccfile.grm"
                 { (yyval.op) = new std::string("<="); }
-#line 1795 "build/yaccfile.tab.cpp"
+#line 1816 "build/yaccfile.tab.cpp"
     break;
 
   case 53: /* binary_operator: EQEQ  */
-#line 359 "yaccfile.grm"
+#line 377 "yaccfile.grm"
                 { (yyval.op) = new std::string("=="); }
-#line 1801 "build/yaccfile.tab.cpp"
+#line 1822 "build/yaccfile.tab.cpp"
     break;
 
   case 54: /* binary_operator: NE  */
-#line 360 "yaccfile.grm"
+#line 378 "yaccfile.grm"
                 { (yyval.op) = new std::string("!="); }
-#line 1807 "build/yaccfile.tab.cpp"
+#line 1828 "build/yaccfile.tab.cpp"
     break;
 
   case 55: /* binary_operator: AMPERSAND  */
-#line 361 "yaccfile.grm"
+#line 379 "yaccfile.grm"
                 { (yyval.op) = new std::string("&"); }
-#line 1813 "build/yaccfile.tab.cpp"
+#line 1834 "build/yaccfile.tab.cpp"
     break;
 
 
-#line 1817 "build/yaccfile.tab.cpp"
+#line 1838 "build/yaccfile.tab.cpp"
 
       default: break;
     }
@@ -2006,7 +2027,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 364 "yaccfile.grm"
+#line 382 "yaccfile.grm"
 
 
 void yyerror(const char* str) {

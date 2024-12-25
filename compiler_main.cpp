@@ -7,6 +7,7 @@
 #include "type_checker.h"
 #include "optimizer.h"
 #include "yaccfile.tab.hpp"
+#include "interpreter.h"
 
 extern int yyparse();
 extern FILE* yyin;
@@ -16,6 +17,7 @@ extern int line_nr;
 extern int col_nr;
 extern YYSTYPE yylval;
 extern int yylex_destroy(void);
+extern void yyrestart(FILE* input_file);
 
 void printToken(int token) {
     std::cout << "Token: " << token 
@@ -29,30 +31,40 @@ void printUsage() {
               << "Modes:\n"
               << "  --lex     : Run lexical analysis only\n"
               << "  --parse   : Run parsing only\n"
-              << "  --compile : Run full compilation (default)\n";
+              << "  --compile : Run full compilation (default)\n"
+              << "  --interpret: Run interpretation\n";
 }
 
 enum class Mode {
     LEX,
     PARSE,
-    COMPILE
+    COMPILE,
+    INTERPRET
 };
 
 void cleanup() {
-    // First clean up lexer resources
-    yylex_destroy();
+    // Debug: Print the state of pointers before cleanup
+    std::cout << "Cleaning up resources..." << std::endl;
 
-    // Then clean up file resources
+    // Clean up AST if needed first
+    if (root != nullptr) {
+        try {
+            delete root;
+            root = nullptr;
+        } catch (...) {
+            std::cerr << "Error deleting root" << std::endl;
+        }
+    }
+
+    // Clean up file resources
     if (yyin && yyin != stdin) {
         fclose(yyin);
         yyin = nullptr;
     }
 
-    // Clean up AST if needed
-    if (root != nullptr) {
-        delete root;
-        root = nullptr;
-    }
+    // Clean up lexer resources last
+    yylex_destroy();
+
 }
 
 void init_parser() {
@@ -84,6 +96,9 @@ int main(int argc, char* argv[]) {
         } else if (arg1 == "--compile") {
             mode = Mode::COMPILE;
             filename = argc > 2 ? argv[2] : nullptr;
+        } else if (arg1 == "--interpret") {
+            mode = Mode::INTERPRET;
+            filename = argc > 2 ? argv[2] : nullptr;
         } else {
             filename = argv[1];
         }
@@ -103,11 +118,6 @@ int main(int argc, char* argv[]) {
                 int token;
                 while ((token = yylex())) {
                     printToken(token);
-                    // Clean up string tokens after printing
-                    if (yylval.str) {
-                        delete yylval.str;
-                        yylval.str = nullptr;
-                    }
                 }
                 break;
             }
@@ -126,10 +136,15 @@ int main(int argc, char* argv[]) {
                     root = nullptr; // Prevent double deletion
                     ast_root->print();
                 }
-                break;
+                
+                break;   
             }
 
-            case Mode::COMPILE: {
+            case Mode::COMPILE:
+            case Mode::INTERPRET: {     
+                //Perhaps we should do lexical analysis here too?
+                   
+                std::cout << "Starting parsing..." << std::endl;
                 if (yyparse() != 0) {
                     std::cerr << "Parse error at line " << line_nr << ", column " << col_nr << std::endl;
                     cleanup();
@@ -139,7 +154,7 @@ int main(int argc, char* argv[]) {
                 // Take ownership of the AST root
                 if (root) {
                     ast_root.reset(root);
-                    root = nullptr; // Prevent double deletion
+                    root = nullptr;
                 } else {
                     std::cerr << "Empty AST!" << std::endl;
                     cleanup();
@@ -147,6 +162,7 @@ int main(int argc, char* argv[]) {
                 }
 
                 // Type check
+                std::cout << "Starting type checking..." << std::endl;
                 TypeChecker checker;
                 try {
                     if (auto stmt = dynamic_cast<const Statement*>(ast_root.get())) {
@@ -157,30 +173,37 @@ int main(int argc, char* argv[]) {
                     }
                 } catch (const std::runtime_error& e) {
                     std::cerr << "Type error at line " << line_nr << ", column " << col_nr 
-                             << ": " << e.what() << std::endl;
+                              << ": " << e.what() << std::endl;
+                    cleanup();
                     return 1;
                 }
 
-                // Optimize
-                Optimizer optimizer;
-                try {
-                    if (auto stmt = dynamic_cast<const Statement*>(ast_root.get())) {
-                        optimizer.optimize(stmt);
-                        std::cout << "Optimization complete!" << std::endl;
+                if (mode == Mode::INTERPRET) {
+                    // Run interpreter
+                    std::cout << "Starting interpretation..." << std::endl;
+                    try {
+                        Interpreter interpreter;
+                        if (auto block = dynamic_cast<const BlockStatement*>(ast_root.get())) {
+                            interpreter.interpret(block->getStatements());
+                        } else {
+                            std::vector<std::unique_ptr<Statement>> statements;
+                            statements.push_back(std::unique_ptr<Statement>(
+                                dynamic_cast<Statement*>(ast_root.release())
+                            ));
+                            interpreter.interpret(statements);
+                        }
+                    } catch (const std::runtime_error& e) {
+                        std::cerr << "Runtime error: " << e.what() << std::endl;
+                        cleanup();
+                        return 1;
                     }
-                } catch (const std::runtime_error& e) {
-                    std::cerr << "Optimization error: " << e.what() << std::endl;
-                    return 1;
                 }
-
-                // Print final AST
-                std::cout << "\nFinal AST:" << std::endl;
-                ast_root->print();
                 break;
             }
         }
 
         cleanup();
+
         return 0;
 
     } catch (const std::exception& e) {

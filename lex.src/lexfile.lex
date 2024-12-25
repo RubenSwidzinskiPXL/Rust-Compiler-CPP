@@ -19,6 +19,7 @@ void newline() {
 void assign_string(const char* text) {
     yylval.str = new std::string(text);
 }
+
 %}
 
 %option nounput
@@ -28,7 +29,11 @@ void assign_string(const char* text) {
 [ \t]       { update_pos(); }
 [\n]        { newline(); }
 
-[0-9]+      { update_pos(); return DEC_LITERAL; }
+[0-9]+      { 
+    update_pos(); 
+    yylval.num = atoi(yytext);  // Convert the matched text to integer
+    return DEC_LITERAL; 
+}
 
 "true"      { update_pos(); return TRUE; }
 "false"     { update_pos(); return FALSE; }
@@ -48,9 +53,25 @@ void assign_string(const char* text) {
     return IDENTIFIER;
 }
 
-\"[^\"]*\"  { 
+[a-zA-Z_][a-zA-Z0-9_]*"!" { 
     update_pos();
     assign_string(yytext);
+    return MACRO_CALL;
+}
+
+\{[a-zA-Z_][a-zA-Z0-9_]*\} {
+    update_pos();
+    // Strip the braces and store just the variable name
+    std::string var(yytext + 1, strlen(yytext) - 2);  // +1 to skip '{', -2 for both braces
+    yylval.str = new std::string(var);
+    return STRING_LITERAL;
+}
+
+\"[^\"]*\"  { 
+    update_pos();
+    // Strip the quotes
+    std::string str(yytext + 1, strlen(yytext) - 2);  // +1 to skip first quote, -2 for both quotes
+    yylval.str = new std::string(str);
     return STRING_LITERAL; 
 }
 
@@ -86,12 +107,6 @@ void assign_string(const char* text) {
         if(yytext[i] == '\n') newline();
         else update_pos();
     }
-}
-
-[a-zA-Z_][a-zA-Z0-9_]*"!" { 
-    update_pos();
-    assign_string(yytext);
-    return MACRO_CALL;
 }
 
 .       { 

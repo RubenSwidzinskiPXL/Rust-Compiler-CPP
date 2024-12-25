@@ -139,12 +139,12 @@ void TypeChecker::checkFunction(const FunctionDefinition* func) {
     
     // Add parameters to symbol table
     for (const auto& param : func->getParameters()) {
-        symbolTable[param.first] = Symbol{param.second, false};
+        symbolTable[param] = Symbol{"int", false};  // Default to int for now, can be enhanced later
     }
     
     // Check function body
     for (const auto& stmt : func->getBody()) {
-        check(stmt.get());  // Use get() to access raw pointer from StmtPtr
+        check(stmt.get());
     }
     
     // Check return type

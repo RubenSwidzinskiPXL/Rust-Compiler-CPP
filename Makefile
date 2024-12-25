@@ -2,7 +2,7 @@
 # Compiler Configuration
 # ===================================
 CXX = g++
-CXXFLAGS = -Wall -Wextra -std=c++17 -fsanitize=address -fno-omit-frame-pointer -g -DYYDEBUG=1
+CXXFLAGS = -Wall -Wextra -std=c++17 -g -DYYDEBUG=1
 INCLUDES = -I. -Ilex.src -I$(BUILD_DIR)
 LDFLAGS = 
 
@@ -30,7 +30,8 @@ CORE_SOURCES = \
 	compiler_utils.cpp \
 	ast.cpp \
 	type_checker.cpp \
-	optimizer.cpp
+	optimizer.cpp \
+	interpreter.cpp
 
 # Generated parser/lexer files
 GENERATED_SOURCES = \
@@ -109,20 +110,5 @@ debug: all
 rebuild: clean all
 
 
-
-# Explanation of the commands:
-# 1. Run lexical analysis only
-#./bin/compiler --lex input.txt
-
-# 2. Run parsing only (will show AST structure)
-#./bin/compiler --parse input.txt
-
-# 3. Run full compilation (will do parsing, type checking, and optimization)
-#./bin/compiler --compile input.txt
-# or simply
-#./bin/compiler input.txt
-
-# If you run the compiler without any arguments, it will show the usage help:
-#./bin/compiler
 
 

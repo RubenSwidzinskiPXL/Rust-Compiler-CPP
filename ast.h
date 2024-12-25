@@ -32,6 +32,7 @@ public:
 class Statement : public ASTNode {
 public:
     virtual ~Statement() = default;
+    virtual Statement* clone() const = 0;
 };
 
 // Integer literal
@@ -50,6 +51,7 @@ class BooleanLiteral : public Expression {
     bool value;
 public:
     explicit BooleanLiteral(bool val);
+    bool getValue() const { return value; }
     std::string getType() const override;
     ExprPtr clone() const override;
     void print(int indent) const override;
@@ -93,26 +95,28 @@ public:
     bool isMutable() const;
     const Expression* getInitializer() const;
     void print(int indent) const override;
+    Statement* clone() const override;
 };
 
 // Function definition
 class FunctionDefinition : public Statement {
+private:
     std::string name;
-    std::vector<std::pair<std::string, std::string>> parameters;
+    std::vector<std::string> parameters;
     std::string return_type;
-    std::vector<StmtPtr> body;
+    std::vector<std::unique_ptr<Statement>> body;
 
 public:
-    FunctionDefinition(const std::string& n, 
-                      const std::vector<std::string>& param_names,
-                      const std::string& ret_type, 
-                      std::vector<StmtPtr> b);
-    
+    FunctionDefinition(const std::string& n,
+                      const std::vector<std::string>& params,
+                      const std::string& ret_type,
+                      std::vector<std::unique_ptr<Statement>> b);
+
+    Statement* clone() const override;
     const std::string& getName() const;
+    const std::vector<std::string>& getParameters() const;
     const std::string& getReturnType() const;
-    const std::vector<StmtPtr>& getBody() const;
-    const std::vector<std::pair<std::string, std::string>>& getParameters() const;
-    std::string getParameterType(const std::string& param_name) const;
+    const std::vector<std::unique_ptr<Statement>>& getBody() const;
     void print(int indent) const override;
 };
 
@@ -123,6 +127,7 @@ public:
     explicit ReturnStatement(ExprPtr expr);
     const Expression* getExpression() const;
     void print(int indent) const override;
+    Statement* clone() const override;
 };
 
 // If statement
@@ -138,6 +143,7 @@ public:
     const Statement* getThenBlock() const;
     const Statement* getElseBlock() const;
     void print(int indent) const override;
+    Statement* clone() const override;
 };
 
 // Print statement
@@ -146,7 +152,9 @@ private:
     ExprPtr expression;
 public:
     explicit PrintStatement(ExprPtr expr);
+    const Expression* getExpression() const { return expression.get(); }
     void print(int indent) const override;
+    Statement* clone() const override;
 };
 
 // While statement
@@ -156,7 +164,10 @@ private:
     StmtPtr body;
 public:
     WhileStatement(ExprPtr cond, StmtPtr b);
+    const Expression* getCondition() const { return condition.get(); }
+    const Statement* getBody() const { return body.get(); }
     void print(int indent) const override;
+    Statement* clone() const override;
 };
 
 // Expression statement
@@ -167,15 +178,17 @@ public:
     explicit ExpressionStatement(ExprPtr expr);
     const Expression* getExpression() const { return expression.get(); }
     void print(int indent) const override;
+    Statement* clone() const override;
 };
 
 class BlockStatement : public Statement {
 private:
-    std::vector<StmtPtr> statements;
+    std::vector<std::unique_ptr<Statement>> statements;
 
 public:
-    explicit BlockStatement(std::vector<StmtPtr> stmts);
-    const std::vector<StmtPtr>& getStatements() const;
+    explicit BlockStatement(std::vector<std::unique_ptr<Statement>> stmts);
+    Statement* clone() const override;
+    const std::vector<std::unique_ptr<Statement>>& getStatements() const;
     void print(int indent) const override;
 };
 
