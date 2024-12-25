@@ -3,6 +3,9 @@
     #include <string>
     #include <map>
     #include "ast.h"
+    inline void free_string(std::string* str) {
+        delete str;
+    }
 }
 
 %{
@@ -19,7 +22,18 @@ ASTNode* root = nullptr;
 
 // Helper function to convert vector<Statement*> to BlockStatement
 Statement* createBlock(std::vector<Statement*>* statements) {
-    return new BlockStatement(*statements);
+    std::vector<StmtPtr> smartPtrs;
+    for (auto* stmt : *statements) {
+        smartPtrs.push_back(StmtPtr(stmt));
+    }
+    return new BlockStatement(std::move(smartPtrs));
+}
+
+void cleanup_ast() {
+    if (root) {
+        delete root;
+        root = nullptr;
+    }
 }
 %}
 
@@ -29,6 +43,7 @@ Statement* createBlock(std::vector<Statement*>* statements) {
 %token SEMICOLON COLON LET EQ PLUS MINUS STAR SLASH
 %token PLUSEQ MINUSEQ ANDAND OROR NOT GT GE LT LE
 %token EQEQ NE AMPERSAND IF ELSE WHILE MUT COMMA RETURN
+%token MACRO_CALL STRING_LITERAL
 
 /* Operator precedence and associativity */
 %left OROR
@@ -41,6 +56,7 @@ Statement* createBlock(std::vector<Statement*>* statements) {
 %nonassoc THEN
 %nonassoc ELSE
 %nonassoc LOWER_THAN_ELSE
+%right PLUSEQ MINUSEQ
 
 %defines
 
@@ -65,13 +81,23 @@ Statement* createBlock(std::vector<Statement*>* statements) {
 %type <boolean> TRUE FALSE
 %type <param_list> parameter_list
 %type <op> binary_operator
+%type <str> STRING_LITERAL MACRO_CALL
+
+%destructor { free_string($$); } IDENTIFIER STRING_LITERAL type_specifier
+%destructor { delete $$; } <expr>
+%destructor { delete $$; } <stmt>
+%destructor { 
+    for (auto* stmt : *$$) delete stmt;
+    delete $$;
+} <stmt_list>
+%destructor { delete $$; } <param_list>
 
 %%
 
 program
     : statement_list    { 
         root = createBlock($1); 
-        delete $1;  // Clean up the vector after creating block
+        delete $1;
     }
     ;
 
@@ -97,46 +123,96 @@ statement
     ;
 
 let_statement
-    : LET MUT IDENTIFIER EQ expression SEMICOLON
+    : LET MUT IDENTIFIER COLON type_specifier EQ expression SEMICOLON
+        { 
+            std::string name(*$3);
+            $$ = new LetStatement(name, true, ExprPtr($7)); 
+            delete $3;
+            delete $5;
+        }
+    | LET IDENTIFIER COLON type_specifier EQ expression SEMICOLON
+        { 
+            std::string name(*$2);
+            $$ = new LetStatement(name, false, ExprPtr($6)); 
+            delete $2;
+            delete $4;
+        }
+    | LET MUT IDENTIFIER EQ expression SEMICOLON
         { 
             std::string name(*$3);
             $$ = new LetStatement(name, true, ExprPtr($5)); 
-            delete $3; 
+            delete $3;
         }
     | LET IDENTIFIER EQ expression SEMICOLON
         { 
             std::string name(*$2);
             $$ = new LetStatement(name, false, ExprPtr($4)); 
-            delete $2; 
+            delete $2;
         }
     ;
 
 function_definition
-    : FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block
+    : FN IDENTIFIER LPAREN parameter_list RPAREN block
+        { 
+            std::string fname(*$2);
+            std::vector<std::string> params;
+            if ($4) {
+                params = *$4;
+            }
+            BlockStatement* blockStmt = dynamic_cast<BlockStatement*>($6);
+            std::vector<StmtPtr> body;
+            if (blockStmt) {
+                body = blockStmt->getStatements();
+            }
+            $$ = new FunctionDefinition(fname, params, "void", std::move(body));
+            delete $2;
+            delete $4;
+            delete $6;
+        }
+    | FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block
         { 
             std::string fname(*$2);
             std::string retType(*$7);
-            std::vector<std::string> params = *$4;
+            std::vector<std::string> params;
+            if ($4) {
+                params = *$4;
+            }
             BlockStatement* blockStmt = dynamic_cast<BlockStatement*>($8);
-            auto result = new FunctionDefinition(fname, params, retType, 
-                blockStmt ? blockStmt->getStatements() : std::vector<StmtPtr>());
+            std::vector<StmtPtr> body;
+            if (blockStmt) {
+                body = blockStmt->getStatements();
+            }
+            $$ = new FunctionDefinition(fname, params, retType, std::move(body));
             delete $2;
             delete $4;
             delete $7;
             delete $8;
-            $$ = result;
+        }
+    | FN IDENTIFIER LPAREN RPAREN block
+        {
+            std::string fname(*$2);
+            BlockStatement* blockStmt = dynamic_cast<BlockStatement*>($5);
+            std::vector<StmtPtr> body;
+            if (blockStmt) {
+                body = blockStmt->getStatements();
+            }
+            $$ = new FunctionDefinition(fname, std::vector<std::string>(), "void", std::move(body));
+            delete $2;
+            delete $5;
         }
     | FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block
         {
             std::string fname(*$2);
             std::string retType(*$6);
             BlockStatement* blockStmt = dynamic_cast<BlockStatement*>($7);
-            auto result = new FunctionDefinition(fname, std::vector<std::string>(), retType,
-                blockStmt ? blockStmt->getStatements() : std::vector<StmtPtr>());
+            std::vector<StmtPtr> body;
+            if (blockStmt) {
+                body = blockStmt->getStatements();
+            }
+            $$ = new FunctionDefinition(fname, std::vector<std::string>(), retType, std::move(body));
             delete $2;
             delete $6;
             delete $7;
-            $$ = result;
         }
     ;
 
@@ -168,21 +244,29 @@ block
     : LBRACE statement_list RBRACE    
         { 
             $$ = createBlock($2);
-            delete $2;  // Clean up vector after creating block
+            delete $2;
+        }
+    | LBRACE statement_list expression RBRACE  
+        { 
+            $2->push_back(new ExpressionStatement(ExprPtr($3)));
+            $$ = createBlock($2);
+            delete $2;
         }
     | LBRACE RBRACE                   
         { 
             auto empty_list = new std::vector<Statement*>();
             $$ = createBlock(empty_list);
-            delete empty_list;  // Clean up temporary vector
+            delete empty_list;
         }
     ;
 
 print_statement
-    : PRINTVAR IDENTIFIER SEMICOLON    
-        { $$ = new PrintStatement(new Variable(*$2)); delete $2; }
-    | PRINTSTRING expression SEMICOLON  
-        { $$ = new PrintStatement($2); }
+    : PRINTVAR IDENTIFIER SEMICOLON
+        { $$ = new PrintStatement(ExprPtr(new Variable(*$2))); delete $2; }
+    | PRINTSTRING expression SEMICOLON
+        { $$ = new PrintStatement(ExprPtr($2)); }
+    | MACRO_CALL LPAREN STRING_LITERAL RPAREN SEMICOLON
+        { $$ = new PrintStatement(ExprPtr(new Variable(*$3))); delete $3; }
     ;
 
 if_statement
@@ -220,7 +304,7 @@ expression
         { $$ = new Variable(*$1); delete $1; }
     | IDENTIFIER EQ expression
         { 
-            auto var = new Variable(*$1);
+            auto var = ExprPtr(new Variable(*$1));
             $$ = new AssignmentExpression(var, ExprPtr($3));
             delete $1;
         }
@@ -235,24 +319,28 @@ expression
         }
     | IDENTIFIER PLUSEQ expression
         { 
-            auto var = new Variable(*$1);
-            $$ = new BinaryOperation(
-                ExprPtr(var->clone()),
-                "+",
-                ExprPtr($3)
+            std::string name(*$1);
+            $$ = new AssignmentExpression(
+                ExprPtr(new Variable(name)),
+                ExprPtr(new BinaryOperation(
+                    ExprPtr(new Variable(name)),
+                    "+",
+                    ExprPtr($3)
+                ))
             );
-            delete var;
             delete $1;
         }
     | IDENTIFIER MINUSEQ expression
-        { 
-            auto var = new Variable(*$1);
-            $$ = new BinaryOperation(
-                ExprPtr(var->clone()),
-                "-",
-                ExprPtr($3)
+        {
+            std::string name(*$1);
+            $$ = new AssignmentExpression(
+                ExprPtr(new Variable(name)),
+                ExprPtr(new BinaryOperation(
+                    ExprPtr(new Variable(name)),
+                    "-",
+                    ExprPtr($3)
+                ))
             );
-            delete var;
             delete $1;
         }
     ;
@@ -293,6 +381,12 @@ public:
     
     bool isDeclared(const std::string& name) const {
         return symbolTable.find(name) != symbolTable.end();
+    }
+    
+    bool isMutable(const std::string& name) const {
+        auto it = symbolTable.find(name);
+        if (it == symbolTable.end()) return false;
+        return it->second.is_mutable;
     }
     
     bool checkType(const std::string& name, const std::string& expected_type) const {

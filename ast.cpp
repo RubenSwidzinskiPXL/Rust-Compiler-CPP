@@ -8,7 +8,9 @@ void ASTNode::printIndent(int indent) const {
 IntegerLiteral::IntegerLiteral(int v) : value(v) {}
 int IntegerLiteral::getValue() const { return value; }
 std::string IntegerLiteral::getType() const { return "int"; }
-Expression* IntegerLiteral::clone() const { return new IntegerLiteral(value); }
+ExprPtr IntegerLiteral::clone() const { 
+    return std::make_shared<IntegerLiteral>(value); 
+}
 void IntegerLiteral::print(int indent) const {
     printIndent(indent);
     std::cout << "IntegerLiteral: " << value << std::endl;
@@ -17,7 +19,9 @@ void IntegerLiteral::print(int indent) const {
 // BooleanLiteral implementations
 BooleanLiteral::BooleanLiteral(bool val) : value(val) {}
 std::string BooleanLiteral::getType() const { return "bool"; }
-Expression* BooleanLiteral::clone() const { return new BooleanLiteral(value); }
+ExprPtr BooleanLiteral::clone() const { 
+    return std::make_shared<BooleanLiteral>(value); 
+}
 void BooleanLiteral::print(int indent) const {
     printIndent(indent);
     std::cout << "BooleanLiteral: " << (value ? "true" : "false") << std::endl;
@@ -27,7 +31,9 @@ void BooleanLiteral::print(int indent) const {
 Variable::Variable(const std::string& n) : name(n) {}
 const std::string& Variable::getName() const { return name; }
 std::string Variable::getType() const { return "unknown"; }
-Expression* Variable::clone() const { return new Variable(name); }
+ExprPtr Variable::clone() const { 
+    return std::make_shared<Variable>(name); 
+}
 void Variable::print(int indent) const {
     printIndent(indent);
     std::cout << "Variable: " << name << std::endl;
@@ -47,8 +53,12 @@ std::string BinaryOperation::getType() const {
 const Expression* BinaryOperation::getLeft() const { return left.get(); }
 const Expression* BinaryOperation::getRight() const { return right.get(); }
 const std::string& BinaryOperation::getOperator() const { return op; }
-Expression* BinaryOperation::clone() const {
-    return new BinaryOperation(ExprPtr(left->clone()), op, ExprPtr(right->clone()));
+ExprPtr BinaryOperation::clone() const {
+    return std::make_shared<BinaryOperation>(
+        left->clone(), 
+        op, 
+        right->clone()
+    );
 }
 void BinaryOperation::print(int indent) const {
     printIndent(indent);
@@ -75,8 +85,9 @@ FunctionDefinition::FunctionDefinition(const std::string& n,
                                      const std::string& ret_type, 
                                      std::vector<StmtPtr> b)
     : name(n), return_type(ret_type), body(std::move(b)) {
+    parameters.reserve(param_names.size());
     for (const auto& param : param_names) {
-        parameters.push_back({param, "int"});
+        parameters.emplace_back(param, "int");
     }
 }
 
@@ -102,7 +113,9 @@ void FunctionDefinition::print(int indent) const {
         std::cout << "Param: " << param.first << ": " << param.second << std::endl;
     }
     for (const auto& stmt : body) {
-        stmt->print(indent + 1);
+        if (stmt) {
+            stmt->print(indent + 1);
+        }
     }
 }
 
@@ -138,12 +151,8 @@ void IfStatement::print(int indent) const {
 }
 
 // BlockStatement implementations
-BlockStatement::BlockStatement(std::vector<Statement*>& stmts) {
-    statements.reserve(stmts.size());
-    for (auto* stmt : stmts) {
-        statements.push_back(StmtPtr(stmt));
-    }
-}
+BlockStatement::BlockStatement(std::vector<StmtPtr> stmts)
+    : statements(std::move(stmts)) {}
 
 const std::vector<StmtPtr>& BlockStatement::getStatements() const { 
     return statements; 
@@ -153,12 +162,16 @@ void BlockStatement::print(int indent) const {
     printIndent(indent);
     std::cout << "Block Statement" << std::endl;
     for (const auto& stmt : statements) {
-        stmt->print(indent + 1);
+        if (stmt) {
+            stmt->print(indent + 1);
+        }
     }
 }
 
 // PrintStatement implementations
-PrintStatement::PrintStatement(Expression* expr) : expression(expr) {}
+PrintStatement::PrintStatement(ExprPtr expr) 
+    : expression(std::move(expr)) {}
+
 void PrintStatement::print(int indent) const {
     printIndent(indent);
     std::cout << "Print Statement" << std::endl;
@@ -182,22 +195,18 @@ void ExpressionStatement::print(int indent) const {
     expression->print(indent + 1);
 }
 
-AssignmentExpression::AssignmentExpression(Variable* l, ExprPtr r)
-    : lhs(l), rhs(std::move(r)) {}
+AssignmentExpression::AssignmentExpression(ExprPtr l, ExprPtr r)
+    : lhs(std::move(l)), rhs(std::move(r)) {}
 
-AssignmentExpression::~AssignmentExpression() {
-    delete lhs.get();
+ExprPtr AssignmentExpression::clone() const {
+    return std::make_shared<AssignmentExpression>(
+        lhs->clone(),
+        rhs->clone()
+    );
 }
 
 std::string AssignmentExpression::getType() const {
     return rhs->getType();
-}
-
-Expression* AssignmentExpression::clone() const {
-    return new AssignmentExpression(
-        static_cast<Variable*>(lhs->clone()),
-        ExprPtr(rhs->clone())
-    );
 }
 
 void AssignmentExpression::print(int indent) const {

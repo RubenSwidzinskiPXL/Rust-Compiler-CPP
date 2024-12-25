@@ -1,5 +1,7 @@
 %{
 #include "yaccfile.tab.hpp"
+#include <memory>
+#include <string>
 
 int line_nr = 1;
 int col_nr = 1; 
@@ -12,6 +14,11 @@ void newline() {
     line_nr++;
     col_nr = 1;
 }
+
+// Helper function to create string and assign to yylval
+void assign_string(const char* text) {
+    yylval.str = new std::string(text);
+}
 %}
 
 %option nounput
@@ -22,24 +29,30 @@ void newline() {
 [\n]        { newline(); }
 
 [0-9]+      { update_pos(); return DEC_LITERAL; }
-[a-zA-Z_][a-zA-Z0-9_]* {
+
+"true"      { update_pos(); return TRUE; }
+"false"     { update_pos(); return FALSE; }
+"fn"        { update_pos(); return FN; }
+"let"       { update_pos(); return LET; }
+"if"        { update_pos(); return IF; }
+"else"      { update_pos(); return ELSE; }
+"while"     { update_pos(); return WHILE; }
+"mut"       { update_pos(); return MUT; }
+"return"    { update_pos(); return RETURN; }
+"printvar"  { update_pos(); return PRINTVAR; }
+"printstring" { update_pos(); return PRINTSTRING; }
+
+[a-zA-Z_][a-zA-Z0-9_]* { 
     update_pos();
-    if (strcmp(yytext, "true") == 0) return TRUE;
-    if (strcmp(yytext, "false") == 0) return FALSE;
-    if (strcmp(yytext, "fn") == 0) return FN;
-    if (strcmp(yytext, "let") == 0) return LET;
-    if (strcmp(yytext, "if") == 0) return IF;
-    if (strcmp(yytext, "else") == 0) return ELSE;
-    if (strcmp(yytext, "while") == 0) return WHILE;
-    if (strcmp(yytext, "mut") == 0) return MUT;
-    if (strcmp(yytext, "return") == 0) return RETURN;
-    if (strcmp(yytext, "printvar") == 0) return PRINTVAR;
-    if (strcmp(yytext, "printstring") == 0) return PRINTSTRING;
-    yylval.str = new std::string(yytext);
+    assign_string(yytext);
     return IDENTIFIER;
 }
 
-\"([^\\\"]|\\.)*\" { update_pos(); return PRINTSTRING; }
+\"[^\"]*\"  { 
+    update_pos();
+    assign_string(yytext);
+    return STRING_LITERAL; 
+}
 
 "("     { update_pos(); return LPAREN; }
 ")"     { update_pos(); return RPAREN; }
@@ -66,6 +79,20 @@ void newline() {
 "!="    { update_pos(); return NE; }
 "&"     { update_pos(); return AMPERSAND; }
 ","     { update_pos(); return COMMA; }
+
+"//".*      { update_pos(); }  // Single line comments
+"/*"([^*]|\*+[^*/])*\*+"/" { 
+    for(int i = 0; yytext[i]; i++) {
+        if(yytext[i] == '\n') newline();
+        else update_pos();
+    }
+}
+
+[a-zA-Z_][a-zA-Z0-9_]*"!" { 
+    update_pos();
+    assign_string(yytext);
+    return MACRO_CALL;
+}
 
 .       { 
     fprintf(stderr, "Unexpected character '%s' at line %d, column %d\n", 

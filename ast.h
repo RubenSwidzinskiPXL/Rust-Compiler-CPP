@@ -24,7 +24,8 @@ class Expression : public ASTNode {
 public:
     virtual ~Expression() = default;
     virtual std::string getType() const = 0;
-    virtual Expression* clone() const = 0;
+    virtual ExprPtr clone() const = 0;
+    virtual void print(int indent = 0) const = 0;
 };
 
 // Base class voor alle statements
@@ -40,7 +41,7 @@ public:
     explicit IntegerLiteral(int v);
     int getValue() const;
     std::string getType() const override;
-    Expression* clone() const override;
+    ExprPtr clone() const override;
     void print(int indent) const override;
 };
 
@@ -50,7 +51,7 @@ class BooleanLiteral : public Expression {
 public:
     explicit BooleanLiteral(bool val);
     std::string getType() const override;
-    Expression* clone() const override;
+    ExprPtr clone() const override;
     void print(int indent) const override;
 };
 
@@ -61,7 +62,7 @@ public:
     explicit Variable(const std::string& n);
     const std::string& getName() const;
     std::string getType() const override;
-    Expression* clone() const override;
+    ExprPtr clone() const override;
     void print(int indent) const override;
 };
 
@@ -77,7 +78,7 @@ public:
     const Expression* getLeft() const;
     const Expression* getRight() const;
     const std::string& getOperator() const;
-    Expression* clone() const override;
+    ExprPtr clone() const override;
     void print(int indent) const override;
 };
 
@@ -144,7 +145,7 @@ class PrintStatement : public Statement {
 private:
     ExprPtr expression;
 public:
-    explicit PrintStatement(Expression* expr);
+    explicit PrintStatement(ExprPtr expr);
     void print(int indent) const override;
 };
 
@@ -164,6 +165,7 @@ private:
     ExprPtr expression;
 public:
     explicit ExpressionStatement(ExprPtr expr);
+    const Expression* getExpression() const { return expression.get(); }
     void print(int indent) const override;
 };
 
@@ -172,20 +174,21 @@ private:
     std::vector<StmtPtr> statements;
 
 public:
-    explicit BlockStatement(std::vector<Statement*>& stmts);
+    explicit BlockStatement(std::vector<StmtPtr> stmts);
     const std::vector<StmtPtr>& getStatements() const;
     void print(int indent) const override;
 };
 
 class AssignmentExpression : public Expression {
-private:
-    std::unique_ptr<Variable> lhs;
-    ExprPtr rhs;
-
 public:
-    AssignmentExpression(Variable* l, ExprPtr r);
-    ~AssignmentExpression();
-    std::string getType() const override;  // Added missing override
-    Expression* clone() const override;    // Added missing override
+    AssignmentExpression(ExprPtr l, ExprPtr r);
+    ~AssignmentExpression() override = default;
+    std::string getType() const override;
+    ExprPtr clone() const override;
     void print(int indent = 0) const override;
+    const Expression* getTarget() const { return lhs.get(); }
+    const Expression* getValue() const { return rhs.get(); }
+private:
+    ExprPtr lhs;
+    ExprPtr rhs;
 };

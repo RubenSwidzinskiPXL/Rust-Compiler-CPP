@@ -51,8 +51,11 @@ extern int yydebug;
     #include <string>
     #include <map>
     #include "ast.h"
+    inline void free_string(std::string* str) {
+        delete str;
+    }
 
-#line 56 "build/yaccfile.tab.hpp"
+#line 59 "build/yaccfile.tab.hpp"
 
 /* Token kinds.  */
 #ifndef YYTOKENTYPE
@@ -101,8 +104,10 @@ extern int yydebug;
     MUT = 293,                     /* MUT  */
     COMMA = 294,                   /* COMMA  */
     RETURN = 295,                  /* RETURN  */
-    THEN = 296,                    /* THEN  */
-    LOWER_THAN_ELSE = 297          /* LOWER_THAN_ELSE  */
+    MACRO_CALL = 296,              /* MACRO_CALL  */
+    STRING_LITERAL = 297,          /* STRING_LITERAL  */
+    THEN = 298,                    /* THEN  */
+    LOWER_THAN_ELSE = 299          /* LOWER_THAN_ELSE  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -111,7 +116,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 47 "yaccfile.grm"
+#line 63 "yaccfile.grm"
 
     std::string* str;
     int num;
@@ -122,7 +127,7 @@ union YYSTYPE
     std::vector<std::string>* param_list;
     std::string* op;
 
-#line 126 "build/yaccfile.tab.hpp"
+#line 131 "build/yaccfile.tab.hpp"
 
 };
 typedef union YYSTYPE YYSTYPE;

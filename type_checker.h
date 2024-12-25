@@ -20,4 +20,5 @@ private:
     std::string checkExpression(const Expression* expr);
     std::string checkBinaryOp(const BinaryOperation* op);
     void checkFunction(const FunctionDefinition* func);
+    void checkAssignment(const std::string& varName, const Expression* value);
 };

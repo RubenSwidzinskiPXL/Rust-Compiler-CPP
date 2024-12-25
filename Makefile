@@ -3,7 +3,7 @@
 # ===================================
 CXX = g++
 CXXFLAGS = -Wall -Wextra -std=c++17 -fsanitize=address -fno-omit-frame-pointer -g -DYYDEBUG=1
-INCLUDES = -I. -Ilex.src
+INCLUDES = -I. -Ilex.src -I$(BUILD_DIR)
 LDFLAGS = 
 
 # ===================================
@@ -78,7 +78,7 @@ $(BUILD_DIR)/yaccfile.tab.cpp $(BUILD_DIR)/yaccfile.tab.hpp: $(BISON_INPUT)
 	@$(BISON) -d -v -o $(BUILD_DIR)/yaccfile.tab.cpp $<
 
 # Compile core source files
-$(BUILD_DIR)/%.o: %.cpp
+$(BUILD_DIR)/%.o: %.cpp $(BUILD_DIR)/yaccfile.tab.hpp
 	@echo "Compiling $<..."
 	@$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
 
