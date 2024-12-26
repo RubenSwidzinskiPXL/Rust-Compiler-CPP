@@ -35,6 +35,12 @@ void assign_string(const char* text) {
     return DEC_LITERAL; 
 }
 
+"i32"       { update_pos(); return I32_TYPE; }
+"i64"       { update_pos(); return I64_TYPE; }
+"u32"       { update_pos(); return U32_TYPE; }
+"u64"       { update_pos(); return U64_TYPE; }
+"bool"      { update_pos(); return BOOL_TYPE; }
+
 "true"      { update_pos(); return TRUE; }
 "false"     { update_pos(); return FALSE; }
 "fn"        { update_pos(); return FN; }
@@ -46,6 +52,33 @@ void assign_string(const char* text) {
 "return"    { update_pos(); return RETURN; }
 "printvar"  { update_pos(); return PRINTVAR; }
 "printstring" { update_pos(); return PRINTSTRING; }
+"println!"  { update_pos(); return PRINTLN; }
+
+":"         { update_pos(); return COLON; }
+"="         { update_pos(); return EQ; }
+"+="        { update_pos(); return PLUSEQ; }
+"-="        { update_pos(); return MINUSEQ; }
+"+"         { update_pos(); return PLUS; }
+"-"         { update_pos(); return MINUS; }
+"*"         { update_pos(); return STAR; }
+"/"         { update_pos(); return SLASH; }
+"&&"        { update_pos(); return ANDAND; }
+"||"        { update_pos(); return OROR; }
+"!"         { update_pos(); return NOT; }
+">"         { update_pos(); return GT; }
+">="        { update_pos(); return GE; }
+"<"         { update_pos(); return LT; }
+"<="        { update_pos(); return LE; }
+"=="        { update_pos(); return EQEQ; }
+"!="        { update_pos(); return NE; }
+"&"         { update_pos(); return AMPERSAND; }
+"("         { update_pos(); return LPAREN; }
+")"         { update_pos(); return RPAREN; }
+"{"         { update_pos(); return LBRACE; }
+"}"         { update_pos(); return RBRACE; }
+";"         { update_pos(); return SEMICOLON; }
+","         { update_pos(); return COMMA; }
+"->"        { update_pos(); return ARROW; }
 
 [a-zA-Z_][a-zA-Z0-9_]* { 
     update_pos();
@@ -53,67 +86,22 @@ void assign_string(const char* text) {
     return IDENTIFIER;
 }
 
-[a-zA-Z_][a-zA-Z0-9_]*"!" { 
+\"[^\"]*\"  { 
     update_pos();
     assign_string(yytext);
-    return MACRO_CALL;
-}
-
-\{[a-zA-Z_][a-zA-Z0-9_]*\} {
-    update_pos();
-    // Strip the braces and store just the variable name
-    std::string var(yytext + 1, strlen(yytext) - 2);  // +1 to skip '{', -2 for both braces
-    yylval.str = new std::string(var);
     return STRING_LITERAL;
 }
 
-\"[^\"]*\"  { 
-    update_pos();
-    // Strip the quotes
-    std::string str(yytext + 1, strlen(yytext) - 2);  // +1 to skip first quote, -2 for both quotes
-    yylval.str = new std::string(str);
-    return STRING_LITERAL; 
-}
-
-"("     { update_pos(); return LPAREN; }
-")"     { update_pos(); return RPAREN; }
-"->"    { update_pos(); return ARROW; }
-"{"     { update_pos(); return LBRACE; }
-"}"     { update_pos(); return RBRACE; }
-";"     { update_pos(); return SEMICOLON; }
-":"     { update_pos(); return COLON; }
-"="     { update_pos(); return EQ; }
-"+"     { update_pos(); return PLUS; }
-"-"     { update_pos(); return MINUS; }
-"*"     { update_pos(); return STAR; }
-"/"     { update_pos(); return SLASH; }
-"+="    { update_pos(); return PLUSEQ; }
-"-="    { update_pos(); return MINUSEQ; }
-"&&"    { update_pos(); return ANDAND; }
-"||"    { update_pos(); return OROR; }
-"!"     { update_pos(); return NOT; }
-">"     { update_pos(); return GT; }
-">="    { update_pos(); return GE; }
-"<"     { update_pos(); return LT; }
-"<="    { update_pos(); return LE; }
-"=="    { update_pos(); return EQEQ; }
-"!="    { update_pos(); return NE; }
-"&"     { update_pos(); return AMPERSAND; }
-","     { update_pos(); return COMMA; }
-
-"//".*      { update_pos(); }  // Single line comments
+"//"[^\n]*  { update_pos(); /* ignore single-line comments */ }
 "/*"([^*]|\*+[^*/])*\*+"/" { 
-    for(int i = 0; yytext[i]; i++) {
-        if(yytext[i] == '\n') newline();
-        else update_pos();
+    // For each newline in the comment, call newline()
+    for(char *c = yytext; *c; c++) {
+        if(*c == '\n') newline();
     }
+    update_pos(); /* ignore multi-line comments */
 }
 
-.       { 
-    fprintf(stderr, "Unexpected character '%s' at line %d, column %d\n", 
-            yytext, line_nr, col_nr);
-    update_pos();
-}
+.           { update_pos(); /* ignore other characters */ }
 
 %%
 

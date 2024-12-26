@@ -68,22 +68,26 @@ void BinaryOperation::print(int indent) const {
 }
 
 // LetStatement implementations
-LetStatement::LetStatement(const std::string& n, bool mut, ExprPtr init)
-    : name(n), is_mutable(mut), initializer(std::move(init)) {}
 const std::string& LetStatement::getName() const { return name; }
 bool LetStatement::isMutable() const { return is_mutable; }
 const Expression* LetStatement::getInitializer() const { return initializer.get(); }
+
 void LetStatement::print(int indent) const {
     printIndent(indent);
-    std::cout << "Let " << (is_mutable ? "mut " : "") << name << std::endl;
-    initializer->print(indent + 1);
+    std::cout << "Let " << (is_mutable ? "mut " : "") << name << " : ";
+    type_specifier->print(0);  // Print type inline
+    if (initializer) {
+        std::cout << " = " << std::endl;
+        initializer->print(indent + 1);
+    }
 }
 
 Statement* LetStatement::clone() const {
     return new LetStatement(
         name,
         is_mutable,
-        ExprPtr(initializer->clone())
+        type_specifier->clone(),
+        initializer ? initializer->clone() : nullptr
     );
 }
 

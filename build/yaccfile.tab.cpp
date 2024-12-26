@@ -176,24 +176,30 @@ enum yysymbol_kind_t
   YYSYMBOL_RETURN = 40,                    /* RETURN  */
   YYSYMBOL_MACRO_CALL = 41,                /* MACRO_CALL  */
   YYSYMBOL_STRING_LITERAL = 42,            /* STRING_LITERAL  */
-  YYSYMBOL_THEN = 43,                      /* THEN  */
-  YYSYMBOL_LOWER_THAN_ELSE = 44,           /* LOWER_THAN_ELSE  */
-  YYSYMBOL_YYACCEPT = 45,                  /* $accept  */
-  YYSYMBOL_program = 46,                   /* program  */
-  YYSYMBOL_statement_list = 47,            /* statement_list  */
-  YYSYMBOL_statement = 48,                 /* statement  */
-  YYSYMBOL_let_statement = 49,             /* let_statement  */
-  YYSYMBOL_function_definition = 50,       /* function_definition  */
-  YYSYMBOL_parameter_list = 51,            /* parameter_list  */
-  YYSYMBOL_type_specifier = 52,            /* type_specifier  */
-  YYSYMBOL_block = 53,                     /* block  */
-  YYSYMBOL_print_statement = 54,           /* print_statement  */
-  YYSYMBOL_if_statement = 55,              /* if_statement  */
-  YYSYMBOL_while_statement = 56,           /* while_statement  */
-  YYSYMBOL_return_statement = 57,          /* return_statement  */
-  YYSYMBOL_expression_statement = 58,      /* expression_statement  */
-  YYSYMBOL_expression = 59,                /* expression  */
-  YYSYMBOL_binary_operator = 60            /* binary_operator  */
+  YYSYMBOL_PRINTLN = 43,                   /* PRINTLN  */
+  YYSYMBOL_I32_TYPE = 44,                  /* I32_TYPE  */
+  YYSYMBOL_I64_TYPE = 45,                  /* I64_TYPE  */
+  YYSYMBOL_U32_TYPE = 46,                  /* U32_TYPE  */
+  YYSYMBOL_U64_TYPE = 47,                  /* U64_TYPE  */
+  YYSYMBOL_BOOL_TYPE = 48,                 /* BOOL_TYPE  */
+  YYSYMBOL_THEN = 49,                      /* THEN  */
+  YYSYMBOL_LOWER_THAN_ELSE = 50,           /* LOWER_THAN_ELSE  */
+  YYSYMBOL_YYACCEPT = 51,                  /* $accept  */
+  YYSYMBOL_program = 52,                   /* program  */
+  YYSYMBOL_statement_list = 53,            /* statement_list  */
+  YYSYMBOL_statement = 54,                 /* statement  */
+  YYSYMBOL_let_statement = 55,             /* let_statement  */
+  YYSYMBOL_function_definition = 56,       /* function_definition  */
+  YYSYMBOL_parameter_list = 57,            /* parameter_list  */
+  YYSYMBOL_type_specifier = 58,            /* type_specifier  */
+  YYSYMBOL_block = 59,                     /* block  */
+  YYSYMBOL_print_statement = 60,           /* print_statement  */
+  YYSYMBOL_if_statement = 61,              /* if_statement  */
+  YYSYMBOL_while_statement = 62,           /* while_statement  */
+  YYSYMBOL_return_statement = 63,          /* return_statement  */
+  YYSYMBOL_expression_statement = 64,      /* expression_statement  */
+  YYSYMBOL_expression = 65,                /* expression  */
+  YYSYMBOL_binary_operator = 66            /* binary_operator  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -521,19 +527,19 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  37
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   322
+#define YYLAST   342
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  45
+#define YYNTOKENS  51
 /* YYNNTS -- Number of nonterminals.  */
 #define YYNNTS  16
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  55
+#define YYNRULES  63
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  111
+#define YYNSTATES  122
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   299
+#define YYMAXUTOK   305
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -576,19 +582,21 @@ static const yytype_int8 yytranslate[] =
        5,     6,     7,     8,     9,    10,    11,    12,    13,    14,
       15,    16,    17,    18,    19,    20,    21,    22,    23,    24,
       25,    26,    27,    28,    29,    30,    31,    32,    33,    34,
-      35,    36,    37,    38,    39,    40,    41,    42,    43,    44
+      35,    36,    37,    38,    39,    40,    41,    42,    43,    44,
+      45,    46,    47,    48,    49,    50
 };
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   104,   104,   111,   115,   122,   123,   124,   125,   126,
-     127,   128,   132,   139,   146,   152,   161,   174,   195,   209,
-     228,   237,   248,   252,   257,   263,   272,   274,   276,   291,
-     293,   298,   303,   305,   310,   315,   317,   319,   321,   323,
-     329,   338,   351,   367,   368,   369,   370,   371,   372,   373,
-     374,   375,   376,   377,   378,   379
+       0,   107,   107,   114,   118,   125,   126,   127,   128,   129,
+     130,   131,   135,   143,   151,   159,   167,   173,   182,   195,
+     216,   230,   249,   258,   269,   270,   271,   272,   273,   274,
+     278,   283,   289,   298,   303,   308,   313,   321,   323,   328,
+     333,   335,   340,   345,   347,   349,   351,   353,   361,   373,
+     385,   397,   398,   399,   400,   401,   402,   403,   404,   405,
+     406,   407,   408,   409
 };
 #endif
 
@@ -610,8 +618,9 @@ static const char *const yytname[] =
   "LET", "EQ", "PLUS", "MINUS", "STAR", "SLASH", "PLUSEQ", "MINUSEQ",
   "ANDAND", "OROR", "NOT", "GT", "GE", "LT", "LE", "EQEQ", "NE",
   "AMPERSAND", "IF", "ELSE", "WHILE", "MUT", "COMMA", "RETURN",
-  "MACRO_CALL", "STRING_LITERAL", "THEN", "LOWER_THAN_ELSE", "$accept",
-  "program", "statement_list", "statement", "let_statement",
+  "MACRO_CALL", "STRING_LITERAL", "PRINTLN", "I32_TYPE", "I64_TYPE",
+  "U32_TYPE", "U64_TYPE", "BOOL_TYPE", "THEN", "LOWER_THAN_ELSE",
+  "$accept", "program", "statement_list", "statement", "let_statement",
   "function_definition", "parameter_list", "type_specifier", "block",
   "print_statement", "if_statement", "while_statement", "return_statement",
   "expression_statement", "expression", "binary_operator", YY_NULLPTR
@@ -624,7 +633,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-71)
+#define YYPACT_NINF (-68)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -638,18 +647,19 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int16 yypact[] =
 {
-      70,    31,     3,    53,   -71,   -71,   -71,    36,     0,    33,
-      34,    86,    37,    41,    70,   -71,   -71,   -71,   -71,   -71,
-     -71,   -71,   -71,   152,    53,    53,    53,    38,   172,    47,
-     -11,    59,    53,    53,   -71,   192,    22,   -71,   -71,   -71,
-     -71,   -71,   -71,   -71,   -71,   -71,   -71,   -71,   -71,   -71,
-     -71,   -71,   -71,    53,   288,   -71,   -71,   -71,   -71,    -1,
-      67,    53,    -5,    95,   111,   -71,    60,   288,   -71,    14,
-       1,   -71,    64,   212,    67,    53,    71,    71,    68,    67,
-      11,   -71,    54,    85,    53,   -71,    78,   232,    61,   -71,
-     -71,    71,   -71,    28,    67,   -71,   -71,   252,    53,   -71,
-      71,   -71,   -71,   132,    71,   -71,   272,   -71,   -71,   -71,
-     -71
+      94,    35,     4,   -23,   -68,   -68,   -68,    62,     0,    41,
+      57,    33,    64,    72,    94,   -68,   -68,   -68,   -68,   -68,
+     -68,   -68,   -68,   192,     3,     3,     3,    60,    61,    67,
+      38,    75,     3,     3,   -68,   212,    49,   -68,   -68,   -68,
+     -68,   -68,   -68,   -68,   -68,   -68,   -68,   -68,   -68,   -68,
+     -68,   -68,   -68,     3,   308,   -68,   -68,   -68,   -68,     5,
+      -1,     3,    48,   119,   135,   -68,    -7,   308,   -68,    18,
+      -6,   -68,   -68,   -68,   -68,   -68,   -68,     2,   232,    -1,
+       3,    80,    80,    89,     3,    -1,    20,   -68,    58,   102,
+     -68,     3,   -68,    34,   252,    70,   -68,   -68,   151,    80,
+     -68,    78,    -1,   -68,   -68,   272,   -68,     3,   -68,    80,
+      92,   -68,   -68,   172,    80,   -68,   292,   -68,   -68,   -68,
+     -68,   -68
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -657,31 +667,32 @@ static const yytype_int16 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       0,    38,     0,     0,    35,    36,    37,     0,     0,     0,
+       0,    46,     0,     0,    43,    44,    45,     0,     0,     0,
        0,     0,     0,     0,     2,     3,     5,     6,     8,     9,
       10,    11,     7,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,    33,     0,     0,     1,     4,    34,
-      43,    44,    45,    46,    47,    48,    49,    50,    51,    52,
-      53,    54,    55,     0,    39,    41,    42,    26,    27,     0,
-       0,     0,     0,     0,     0,    32,     0,    40,    20,     0,
-       0,    22,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,    18,     0,     0,     0,    15,     0,     0,    29,    31,
-      28,     0,    25,     0,     0,    16,    21,     0,     0,    14,
-       0,    19,    23,     0,     0,    13,     0,    30,    24,    17,
-      12
+       0,     0,     0,     0,    41,     0,     0,     1,     4,    42,
+      51,    52,    53,    54,    55,    56,    57,    58,    59,    60,
+      61,    62,    63,     0,    47,    48,    49,    35,    36,     0,
+       0,     0,     0,     0,     0,    40,     0,    50,    22,     0,
+       0,    29,    24,    25,    26,    27,    28,     0,     0,     0,
+       0,     0,     0,     0,     0,     0,     0,    20,     0,     0,
+      12,     0,    16,     0,     0,    37,    39,    34,     0,     0,
+      32,     0,     0,    18,    23,     0,    14,     0,    17,     0,
+       0,    21,    30,     0,     0,    13,     0,    38,    33,    31,
+      19,    15
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -71,   -71,    18,   -13,   -71,   -71,   -71,   -70,     9,   -71,
-     -71,   -71,   -71,   -71,    -3,   -71
+     -68,   -68,    22,   -13,   -68,   -68,   -68,   -67,   -20,   -68,
+     -68,   -68,   -68,   -68,   -11,   -68
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,    13,    14,    15,    16,    17,    70,    72,    81,    18,
+       0,    13,    14,    15,    16,    17,    70,    77,    87,    18,
       19,    20,    21,    22,    23,    53
 };
 
@@ -690,35 +701,37 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-      28,    38,    68,    30,    86,    60,    27,    61,    35,    91,
-      69,    74,    82,    75,     1,     2,     3,     4,     5,     6,
-       7,    54,    55,    56,   104,    92,    79,    80,     8,    63,
-      64,     1,     2,     3,     4,     5,     6,     7,    31,    29,
-      83,    37,   102,    32,    33,     8,     9,    36,    10,    24,
-      67,    11,    12,    57,    25,    26,     1,    59,    73,     4,
-       5,     6,    62,     9,    66,    10,    94,    80,    11,    12,
-      71,    78,    87,     1,     2,     3,     4,     5,     6,     7,
-      38,    97,    84,    90,    80,    88,    89,     8,    96,     1,
-     103,    95,     4,     5,     6,   106,    98,   100,    93,     0,
-     101,    34,     0,     0,     0,     9,    76,    10,     0,   107,
-      11,    12,     0,   109,    40,    41,    42,    43,     0,     0,
-      44,    45,    77,    46,    47,    48,    49,    50,    51,    52,
+      35,    38,    71,    30,    83,    88,     1,    27,    68,     4,
+       5,     6,    93,    54,    55,    56,    69,    90,    99,    28,
+      91,    63,    64,     1,     2,     3,     4,     5,     6,     7,
+      85,    86,    84,    89,   100,   114,     1,     8,    31,     4,
+       5,     6,    67,    72,    73,    74,    75,    76,    34,   106,
+      78,    32,   107,    24,    60,     9,    61,    10,    25,    26,
+      11,    95,    96,    12,    79,    29,    80,    33,   103,    94,
+     102,    86,    37,    98,    36,    57,    58,    59,    62,   111,
+     105,     1,     2,     3,     4,     5,     6,     7,    38,   117,
+     113,    66,   112,    86,   120,     8,   116,     1,     2,     3,
+       4,     5,     6,     7,    97,   104,   109,   118,   101,     0,
+       0,     8,     0,     9,     0,    10,     0,     0,    11,     0,
+       0,    12,     0,     0,     0,     0,     0,     0,     0,     9,
+      81,    10,     0,     0,    11,     0,     0,    12,    40,    41,
+      42,    43,     0,     0,    44,    45,    82,    46,    47,    48,
+      49,    50,    51,    52,    40,    41,    42,    43,     0,     0,
+      44,    45,   110,    46,    47,    48,    49,    50,    51,    52,
       40,    41,    42,    43,     0,     0,    44,    45,     0,    46,
-      47,    48,    49,    50,    51,    52,   108,    39,     0,     0,
+      47,    48,    49,    50,    51,    52,   119,    39,     0,     0,
        0,    40,    41,    42,    43,     0,     0,    44,    45,     0,
       46,    47,    48,    49,    50,    51,    52,    39,     0,     0,
        0,    40,    41,    42,    43,     0,     0,    44,    45,     0,
-      46,    47,    48,    49,    50,    51,    52,    58,     0,     0,
-       0,    40,    41,    42,    43,     0,     0,    44,    45,     0,
       46,    47,    48,    49,    50,    51,    52,    65,     0,     0,
        0,    40,    41,    42,    43,     0,     0,    44,    45,     0,
-      46,    47,    48,    49,    50,    51,    52,    85,     0,     0,
+      46,    47,    48,    49,    50,    51,    52,    92,     0,     0,
        0,    40,    41,    42,    43,     0,     0,    44,    45,     0,
-      46,    47,    48,    49,    50,    51,    52,    99,     0,     0,
+      46,    47,    48,    49,    50,    51,    52,   108,     0,     0,
        0,    40,    41,    42,    43,     0,     0,    44,    45,     0,
-      46,    47,    48,    49,    50,    51,    52,   105,     0,     0,
+      46,    47,    48,    49,    50,    51,    52,   115,     0,     0,
        0,    40,    41,    42,    43,     0,     0,    44,    45,     0,
-      46,    47,    48,    49,    50,    51,    52,   110,     0,     0,
+      46,    47,    48,    49,    50,    51,    52,   121,     0,     0,
        0,    40,    41,    42,    43,     0,     0,    44,    45,     0,
       46,    47,    48,    49,    50,    51,    52,    40,    41,    42,
       43,     0,     0,    44,    45,     0,    46,    47,    48,    49,
@@ -727,23 +740,25 @@ static const yytype_int8 yytable[] =
 
 static const yytype_int8 yycheck[] =
 {
-       3,    14,     3,     3,    74,    16,     3,    18,    11,    79,
-      11,    16,    11,    18,     3,     4,     5,     6,     7,     8,
-       9,    24,    25,    26,    94,    14,    12,    13,    17,    32,
-      33,     3,     4,     5,     6,     7,     8,     9,    38,     3,
-      39,     0,    14,    10,    10,    17,    35,    10,    37,    18,
-      53,    40,    41,    15,    23,    24,     3,    10,    61,     6,
-       7,     8,     3,    35,    42,    37,    12,    13,    40,    41,
-       3,    11,    75,     3,     4,     5,     6,     7,     8,     9,
-      93,    84,    18,    15,    13,    76,    77,    17,     3,     3,
-      93,    82,     6,     7,     8,    98,    18,    36,    80,    -1,
-      91,    15,    -1,    -1,    -1,    35,    11,    37,    -1,   100,
-      40,    41,    -1,   104,    19,    20,    21,    22,    -1,    -1,
+      11,    14,     3,     3,    11,    11,     3,     3,     3,     6,
+       7,     8,    79,    24,    25,    26,    11,    15,    85,    42,
+      18,    32,    33,     3,     4,     5,     6,     7,     8,     9,
+      12,    13,    39,    39,    14,   102,     3,    17,    38,     6,
+       7,     8,    53,    44,    45,    46,    47,    48,    15,    15,
+      61,    10,    18,    18,    16,    35,    18,    37,    23,    24,
+      40,    81,    82,    43,    16,     3,    18,    10,    88,    80,
+      12,    13,     0,    84,    10,    15,    15,    10,     3,    99,
+      91,     3,     4,     5,     6,     7,     8,     9,   101,   109,
+     101,    42,    14,    13,   114,    17,   107,     3,     4,     5,
+       6,     7,     8,     9,    15,     3,    36,    15,    86,    -1,
+      -1,    17,    -1,    35,    -1,    37,    -1,    -1,    40,    -1,
+      -1,    43,    -1,    -1,    -1,    -1,    -1,    -1,    -1,    35,
+      11,    37,    -1,    -1,    40,    -1,    -1,    43,    19,    20,
+      21,    22,    -1,    -1,    25,    26,    11,    28,    29,    30,
+      31,    32,    33,    34,    19,    20,    21,    22,    -1,    -1,
       25,    26,    11,    28,    29,    30,    31,    32,    33,    34,
       19,    20,    21,    22,    -1,    -1,    25,    26,    -1,    28,
       29,    30,    31,    32,    33,    34,    14,    15,    -1,    -1,
-      -1,    19,    20,    21,    22,    -1,    -1,    25,    26,    -1,
-      28,    29,    30,    31,    32,    33,    34,    15,    -1,    -1,
       -1,    19,    20,    21,    22,    -1,    -1,    25,    26,    -1,
       28,    29,    30,    31,    32,    33,    34,    15,    -1,    -1,
       -1,    19,    20,    21,    22,    -1,    -1,    25,    26,    -1,
@@ -767,39 +782,42 @@ static const yytype_int8 yycheck[] =
 static const yytype_int8 yystos[] =
 {
        0,     3,     4,     5,     6,     7,     8,     9,    17,    35,
-      37,    40,    41,    46,    47,    48,    49,    50,    54,    55,
-      56,    57,    58,    59,    18,    23,    24,     3,    59,     3,
-       3,    38,    10,    10,    15,    59,    10,     0,    48,    15,
+      37,    40,    43,    52,    53,    54,    55,    56,    60,    61,
+      62,    63,    64,    65,    18,    23,    24,     3,    42,     3,
+       3,    38,    10,    10,    15,    65,    10,     0,    54,    15,
       19,    20,    21,    22,    25,    26,    28,    29,    30,    31,
-      32,    33,    34,    60,    59,    59,    59,    15,    15,    10,
-      16,    18,     3,    59,    59,    15,    42,    59,     3,    11,
-      51,     3,    52,    59,    16,    18,    11,    11,    11,    12,
-      13,    53,    11,    39,    18,    15,    52,    59,    53,    53,
-      15,    52,    14,    47,    12,    53,     3,    59,    18,    15,
-      36,    53,    14,    59,    52,    15,    59,    53,    14,    53,
-      15
+      32,    33,    34,    66,    65,    65,    65,    15,    15,    10,
+      16,    18,     3,    65,    65,    15,    42,    65,     3,    11,
+      57,     3,    44,    45,    46,    47,    48,    58,    65,    16,
+      18,    11,    11,    11,    39,    12,    13,    59,    11,    39,
+      15,    18,    15,    58,    65,    59,    59,    15,    65,    58,
+      14,    53,    12,    59,     3,    65,    15,    18,    15,    36,
+      11,    59,    14,    65,    58,    15,    65,    59,    15,    14,
+      59,    15
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    45,    46,    47,    47,    48,    48,    48,    48,    48,
-      48,    48,    49,    49,    49,    49,    50,    50,    50,    50,
-      51,    51,    52,    53,    53,    53,    54,    54,    54,    55,
-      55,    56,    57,    57,    58,    59,    59,    59,    59,    59,
-      59,    59,    59,    60,    60,    60,    60,    60,    60,    60,
-      60,    60,    60,    60,    60,    60
+       0,    51,    52,    53,    53,    54,    54,    54,    54,    54,
+      54,    54,    55,    55,    55,    55,    55,    55,    56,    56,
+      56,    56,    57,    57,    58,    58,    58,    58,    58,    58,
+      59,    59,    59,    60,    60,    60,    60,    61,    61,    62,
+      63,    63,    64,    65,    65,    65,    65,    65,    65,    65,
+      65,    66,    66,    66,    66,    66,    66,    66,    66,    66,
+      66,    66,    66,    66
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
        0,     2,     1,     1,     2,     1,     1,     1,     1,     1,
-       1,     1,     8,     7,     6,     5,     6,     8,     5,     7,
-       1,     3,     1,     3,     4,     2,     3,     3,     5,     5,
-       7,     5,     3,     2,     2,     1,     1,     1,     1,     3,
-       3,     3,     3,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     1,     1,     1,     1
+       1,     1,     5,     7,     6,     8,     5,     6,     6,     8,
+       5,     7,     1,     3,     1,     1,     1,     1,     1,     1,
+       3,     4,     2,     7,     5,     3,     3,     5,     7,     5,
+       3,     2,     2,     1,     1,     1,     1,     3,     3,     3,
+       3,     1,     1,     1,     1,     1,     1,     1,     1,     1,
+       1,     1,     1,     1
 };
 
 
@@ -1003,96 +1021,96 @@ yydestruct (const char *yymsg,
   switch (yykind)
     {
     case YYSYMBOL_IDENTIFIER: /* IDENTIFIER  */
-#line 92 "yaccfile.grm"
+#line 95 "yaccfile.grm"
             { delete ((*yyvaluep).str); }
-#line 1009 "build/yaccfile.tab.cpp"
+#line 1027 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_STRING_LITERAL: /* STRING_LITERAL  */
-#line 92 "yaccfile.grm"
+#line 95 "yaccfile.grm"
             { delete ((*yyvaluep).str); }
-#line 1015 "build/yaccfile.tab.cpp"
+#line 1033 "build/yaccfile.tab.cpp"
         break;
 
     case YYSYMBOL_statement_list: /* statement_list  */
-#line 95 "yaccfile.grm"
+#line 98 "yaccfile.grm"
             { 
     for (auto* stmt : *((*yyvaluep).stmt_list)) delete stmt;
     delete ((*yyvaluep).stmt_list);
 }
-#line 1024 "build/yaccfile.tab.cpp"
-        break;
-
-    case YYSYMBOL_statement: /* statement  */
-#line 94 "yaccfile.grm"
-            { delete ((*yyvaluep).stmt); }
-#line 1030 "build/yaccfile.tab.cpp"
-        break;
-
-    case YYSYMBOL_let_statement: /* let_statement  */
-#line 94 "yaccfile.grm"
-            { delete ((*yyvaluep).stmt); }
-#line 1036 "build/yaccfile.tab.cpp"
-        break;
-
-    case YYSYMBOL_function_definition: /* function_definition  */
-#line 94 "yaccfile.grm"
-            { delete ((*yyvaluep).stmt); }
 #line 1042 "build/yaccfile.tab.cpp"
         break;
 
-    case YYSYMBOL_parameter_list: /* parameter_list  */
-#line 99 "yaccfile.grm"
-            { delete ((*yyvaluep).param_list); }
+    case YYSYMBOL_statement: /* statement  */
+#line 97 "yaccfile.grm"
+            { delete ((*yyvaluep).stmt); }
 #line 1048 "build/yaccfile.tab.cpp"
         break;
 
-    case YYSYMBOL_type_specifier: /* type_specifier  */
-#line 92 "yaccfile.grm"
-            { delete ((*yyvaluep).str); }
+    case YYSYMBOL_let_statement: /* let_statement  */
+#line 97 "yaccfile.grm"
+            { delete ((*yyvaluep).stmt); }
 #line 1054 "build/yaccfile.tab.cpp"
         break;
 
-    case YYSYMBOL_block: /* block  */
-#line 94 "yaccfile.grm"
+    case YYSYMBOL_function_definition: /* function_definition  */
+#line 97 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
 #line 1060 "build/yaccfile.tab.cpp"
         break;
 
-    case YYSYMBOL_print_statement: /* print_statement  */
-#line 94 "yaccfile.grm"
-            { delete ((*yyvaluep).stmt); }
+    case YYSYMBOL_parameter_list: /* parameter_list  */
+#line 102 "yaccfile.grm"
+            { delete ((*yyvaluep).param_list); }
 #line 1066 "build/yaccfile.tab.cpp"
         break;
 
-    case YYSYMBOL_if_statement: /* if_statement  */
-#line 94 "yaccfile.grm"
-            { delete ((*yyvaluep).stmt); }
+    case YYSYMBOL_type_specifier: /* type_specifier  */
+#line 95 "yaccfile.grm"
+            { delete ((*yyvaluep).str); }
 #line 1072 "build/yaccfile.tab.cpp"
         break;
 
-    case YYSYMBOL_while_statement: /* while_statement  */
-#line 94 "yaccfile.grm"
+    case YYSYMBOL_block: /* block  */
+#line 97 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
 #line 1078 "build/yaccfile.tab.cpp"
         break;
 
-    case YYSYMBOL_return_statement: /* return_statement  */
-#line 94 "yaccfile.grm"
+    case YYSYMBOL_print_statement: /* print_statement  */
+#line 97 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
 #line 1084 "build/yaccfile.tab.cpp"
         break;
 
-    case YYSYMBOL_expression_statement: /* expression_statement  */
-#line 94 "yaccfile.grm"
+    case YYSYMBOL_if_statement: /* if_statement  */
+#line 97 "yaccfile.grm"
             { delete ((*yyvaluep).stmt); }
 #line 1090 "build/yaccfile.tab.cpp"
         break;
 
-    case YYSYMBOL_expression: /* expression  */
-#line 93 "yaccfile.grm"
-            { delete ((*yyvaluep).expr); }
+    case YYSYMBOL_while_statement: /* while_statement  */
+#line 97 "yaccfile.grm"
+            { delete ((*yyvaluep).stmt); }
 #line 1096 "build/yaccfile.tab.cpp"
+        break;
+
+    case YYSYMBOL_return_statement: /* return_statement  */
+#line 97 "yaccfile.grm"
+            { delete ((*yyvaluep).stmt); }
+#line 1102 "build/yaccfile.tab.cpp"
+        break;
+
+    case YYSYMBOL_expression_statement: /* expression_statement  */
+#line 97 "yaccfile.grm"
+            { delete ((*yyvaluep).stmt); }
+#line 1108 "build/yaccfile.tab.cpp"
+        break;
+
+    case YYSYMBOL_expression: /* expression  */
+#line 96 "yaccfile.grm"
+            { delete ((*yyvaluep).expr); }
+#line 1114 "build/yaccfile.tab.cpp"
         break;
 
       default:
@@ -1360,118 +1378,144 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* program: statement_list  */
-#line 104 "yaccfile.grm"
+#line 107 "yaccfile.grm"
                         { 
         root = createBlock((yyvsp[0].stmt_list)); 
         delete (yyvsp[0].stmt_list);
     }
-#line 1369 "build/yaccfile.tab.cpp"
+#line 1387 "build/yaccfile.tab.cpp"
     break;
 
   case 3: /* statement_list: statement  */
-#line 111 "yaccfile.grm"
+#line 114 "yaccfile.grm"
                        { 
         (yyval.stmt_list) = new std::vector<Statement*>();
         (yyval.stmt_list)->push_back((yyvsp[0].stmt)); 
     }
-#line 1378 "build/yaccfile.tab.cpp"
+#line 1396 "build/yaccfile.tab.cpp"
     break;
 
   case 4: /* statement_list: statement_list statement  */
-#line 115 "yaccfile.grm"
+#line 118 "yaccfile.grm"
                                { 
         (yyvsp[-1].stmt_list)->push_back((yyvsp[0].stmt)); 
         (yyval.stmt_list) = (yyvsp[-1].stmt_list); 
     }
-#line 1387 "build/yaccfile.tab.cpp"
-    break;
-
-  case 5: /* statement: let_statement  */
-#line 122 "yaccfile.grm"
-                          { (yyval.stmt) = (yyvsp[0].stmt); }
-#line 1393 "build/yaccfile.tab.cpp"
-    break;
-
-  case 6: /* statement: function_definition  */
-#line 123 "yaccfile.grm"
-                          { (yyval.stmt) = (yyvsp[0].stmt); }
-#line 1399 "build/yaccfile.tab.cpp"
-    break;
-
-  case 7: /* statement: expression_statement  */
-#line 124 "yaccfile.grm"
-                           { (yyval.stmt) = (yyvsp[0].stmt); }
 #line 1405 "build/yaccfile.tab.cpp"
     break;
 
-  case 8: /* statement: print_statement  */
+  case 5: /* statement: let_statement  */
 #line 125 "yaccfile.grm"
                           { (yyval.stmt) = (yyvsp[0].stmt); }
 #line 1411 "build/yaccfile.tab.cpp"
     break;
 
-  case 9: /* statement: if_statement  */
+  case 6: /* statement: function_definition  */
 #line 126 "yaccfile.grm"
                           { (yyval.stmt) = (yyvsp[0].stmt); }
 #line 1417 "build/yaccfile.tab.cpp"
     break;
 
-  case 10: /* statement: while_statement  */
+  case 7: /* statement: expression_statement  */
 #line 127 "yaccfile.grm"
-                          { (yyval.stmt) = (yyvsp[0].stmt); }
+                           { (yyval.stmt) = (yyvsp[0].stmt); }
 #line 1423 "build/yaccfile.tab.cpp"
     break;
 
-  case 11: /* statement: return_statement  */
+  case 8: /* statement: print_statement  */
 #line 128 "yaccfile.grm"
                           { (yyval.stmt) = (yyvsp[0].stmt); }
 #line 1429 "build/yaccfile.tab.cpp"
     break;
 
-  case 12: /* let_statement: LET MUT IDENTIFIER COLON type_specifier EQ expression SEMICOLON  */
-#line 133 "yaccfile.grm"
+  case 9: /* statement: if_statement  */
+#line 129 "yaccfile.grm"
+                          { (yyval.stmt) = (yyvsp[0].stmt); }
+#line 1435 "build/yaccfile.tab.cpp"
+    break;
+
+  case 10: /* statement: while_statement  */
+#line 130 "yaccfile.grm"
+                          { (yyval.stmt) = (yyvsp[0].stmt); }
+#line 1441 "build/yaccfile.tab.cpp"
+    break;
+
+  case 11: /* statement: return_statement  */
+#line 131 "yaccfile.grm"
+                          { (yyval.stmt) = (yyvsp[0].stmt); }
+#line 1447 "build/yaccfile.tab.cpp"
+    break;
+
+  case 12: /* let_statement: LET IDENTIFIER COLON type_specifier SEMICOLON  */
+#line 136 "yaccfile.grm"
         { 
-            std::string name(*(yyvsp[-5].str));
-            (yyval.stmt) = new LetStatement(name, true, ExprPtr((yyvsp[-1].expr))); 
-            delete (yyvsp[-5].str);
+            std::string name(*(yyvsp[-3].str));
+            std::string type(*(yyvsp[-1].str));
+            (yyval.stmt) = new LetStatement(name, false, ExprPtr(new TypeSpecifier(type)));
             delete (yyvsp[-3].str);
+            delete (yyvsp[-1].str);
         }
-#line 1440 "build/yaccfile.tab.cpp"
+#line 1459 "build/yaccfile.tab.cpp"
     break;
 
   case 13: /* let_statement: LET IDENTIFIER COLON type_specifier EQ expression SEMICOLON  */
-#line 140 "yaccfile.grm"
+#line 144 "yaccfile.grm"
         { 
             std::string name(*(yyvsp[-5].str));
-            (yyval.stmt) = new LetStatement(name, false, ExprPtr((yyvsp[-1].expr))); 
+            std::string type(*(yyvsp[-3].str));
+            (yyval.stmt) = new LetStatement(name, false, ExprPtr(new TypeSpecifier(type)), ExprPtr((yyvsp[-1].expr)));
             delete (yyvsp[-5].str);
-            delete (yyvsp[-3].str);
-        }
-#line 1451 "build/yaccfile.tab.cpp"
-    break;
-
-  case 14: /* let_statement: LET MUT IDENTIFIER EQ expression SEMICOLON  */
-#line 147 "yaccfile.grm"
-        { 
-            std::string name(*(yyvsp[-3].str));
-            (yyval.stmt) = new LetStatement(name, true, ExprPtr((yyvsp[-1].expr))); 
-            delete (yyvsp[-3].str);
-        }
-#line 1461 "build/yaccfile.tab.cpp"
-    break;
-
-  case 15: /* let_statement: LET IDENTIFIER EQ expression SEMICOLON  */
-#line 153 "yaccfile.grm"
-        { 
-            std::string name(*(yyvsp[-3].str));
-            (yyval.stmt) = new LetStatement(name, false, ExprPtr((yyvsp[-1].expr))); 
             delete (yyvsp[-3].str);
         }
 #line 1471 "build/yaccfile.tab.cpp"
     break;
 
-  case 16: /* function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN block  */
-#line 162 "yaccfile.grm"
+  case 14: /* let_statement: LET MUT IDENTIFIER COLON type_specifier SEMICOLON  */
+#line 152 "yaccfile.grm"
+        { 
+            std::string name(*(yyvsp[-3].str));
+            std::string type(*(yyvsp[-1].str));
+            (yyval.stmt) = new LetStatement(name, true, ExprPtr(new TypeSpecifier(type)));
+            delete (yyvsp[-3].str);
+            delete (yyvsp[-1].str);
+        }
+#line 1483 "build/yaccfile.tab.cpp"
+    break;
+
+  case 15: /* let_statement: LET MUT IDENTIFIER COLON type_specifier EQ expression SEMICOLON  */
+#line 160 "yaccfile.grm"
+        { 
+            std::string name(*(yyvsp[-5].str));
+            std::string type(*(yyvsp[-3].str));
+            (yyval.stmt) = new LetStatement(name, true, ExprPtr(new TypeSpecifier(type)), ExprPtr((yyvsp[-1].expr)));
+            delete (yyvsp[-5].str);
+            delete (yyvsp[-3].str);
+        }
+#line 1495 "build/yaccfile.tab.cpp"
+    break;
+
+  case 16: /* let_statement: LET IDENTIFIER EQ expression SEMICOLON  */
+#line 168 "yaccfile.grm"
+        { 
+            std::string name(*(yyvsp[-3].str));
+            (yyval.stmt) = new LetStatement(name, false, ExprPtr((yyvsp[-1].expr))); 
+            delete (yyvsp[-3].str);
+        }
+#line 1505 "build/yaccfile.tab.cpp"
+    break;
+
+  case 17: /* let_statement: LET MUT IDENTIFIER EQ expression SEMICOLON  */
+#line 174 "yaccfile.grm"
+        { 
+            std::string name(*(yyvsp[-3].str));
+            (yyval.stmt) = new LetStatement(name, true, ExprPtr((yyvsp[-1].expr))); 
+            delete (yyvsp[-3].str);
+        }
+#line 1515 "build/yaccfile.tab.cpp"
+    break;
+
+  case 18: /* function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN block  */
+#line 183 "yaccfile.grm"
         {
             if (auto blockStmt = dynamic_cast<BlockStatement*>((yyvsp[0].stmt))) {
                 std::vector<std::unique_ptr<Statement>> body;
@@ -1484,11 +1528,11 @@ yyreduce:
             delete (yyvsp[-2].param_list);
             delete (yyvsp[0].stmt);
         }
-#line 1488 "build/yaccfile.tab.cpp"
+#line 1532 "build/yaccfile.tab.cpp"
     break;
 
-  case 17: /* function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block  */
-#line 175 "yaccfile.grm"
+  case 19: /* function_definition: FN IDENTIFIER LPAREN parameter_list RPAREN ARROW type_specifier block  */
+#line 196 "yaccfile.grm"
         { 
             std::string fname(*(yyvsp[-6].str));
             std::string retType(*(yyvsp[-1].str));
@@ -1509,11 +1553,11 @@ yyreduce:
             delete (yyvsp[-1].str);
             delete (yyvsp[0].stmt);
         }
-#line 1513 "build/yaccfile.tab.cpp"
+#line 1557 "build/yaccfile.tab.cpp"
     break;
 
-  case 18: /* function_definition: FN IDENTIFIER LPAREN RPAREN block  */
-#line 196 "yaccfile.grm"
+  case 20: /* function_definition: FN IDENTIFIER LPAREN RPAREN block  */
+#line 217 "yaccfile.grm"
         {
             std::string fname(*(yyvsp[-3].str));
             BlockStatement* blockStmt = dynamic_cast<BlockStatement*>((yyvsp[0].stmt));
@@ -1527,11 +1571,11 @@ yyreduce:
             delete (yyvsp[-3].str);
             delete (yyvsp[0].stmt);
         }
-#line 1531 "build/yaccfile.tab.cpp"
+#line 1575 "build/yaccfile.tab.cpp"
     break;
 
-  case 19: /* function_definition: FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block  */
-#line 210 "yaccfile.grm"
+  case 21: /* function_definition: FN IDENTIFIER LPAREN RPAREN ARROW type_specifier block  */
+#line 231 "yaccfile.grm"
         {
             std::string fname(*(yyvsp[-5].str));
             std::string retType(*(yyvsp[-1].str));
@@ -1547,11 +1591,11 @@ yyreduce:
             delete (yyvsp[-1].str);
             delete (yyvsp[0].stmt);
         }
-#line 1551 "build/yaccfile.tab.cpp"
+#line 1595 "build/yaccfile.tab.cpp"
     break;
 
-  case 20: /* parameter_list: IDENTIFIER  */
-#line 229 "yaccfile.grm"
+  case 22: /* parameter_list: IDENTIFIER  */
+#line 250 "yaccfile.grm"
         { 
             auto params = new std::vector<std::string>();
             if ((yyvsp[0].str) != nullptr) {
@@ -1560,11 +1604,11 @@ yyreduce:
             }
             (yyval.param_list) = params;
         }
-#line 1564 "build/yaccfile.tab.cpp"
+#line 1608 "build/yaccfile.tab.cpp"
     break;
 
-  case 21: /* parameter_list: parameter_list COMMA IDENTIFIER  */
-#line 238 "yaccfile.grm"
+  case 23: /* parameter_list: parameter_list COMMA IDENTIFIER  */
+#line 259 "yaccfile.grm"
         { 
             if ((yyvsp[0].str) != nullptr) {
                 (yyvsp[-2].param_list)->push_back(*(yyvsp[0].str));
@@ -1572,144 +1616,216 @@ yyreduce:
             }
             (yyval.param_list) = (yyvsp[-2].param_list);
         }
-#line 1576 "build/yaccfile.tab.cpp"
+#line 1620 "build/yaccfile.tab.cpp"
     break;
 
-  case 22: /* type_specifier: IDENTIFIER  */
-#line 248 "yaccfile.grm"
-                    { (yyval.str) = (yyvsp[0].str); }
-#line 1582 "build/yaccfile.tab.cpp"
+  case 24: /* type_specifier: I32_TYPE  */
+#line 269 "yaccfile.grm"
+                  { (yyval.str) = new std::string("i32"); }
+#line 1626 "build/yaccfile.tab.cpp"
     break;
 
-  case 23: /* block: LBRACE statement_list RBRACE  */
-#line 253 "yaccfile.grm"
+  case 25: /* type_specifier: I64_TYPE  */
+#line 270 "yaccfile.grm"
+                  { (yyval.str) = new std::string("i64"); }
+#line 1632 "build/yaccfile.tab.cpp"
+    break;
+
+  case 26: /* type_specifier: U32_TYPE  */
+#line 271 "yaccfile.grm"
+                  { (yyval.str) = new std::string("u32"); }
+#line 1638 "build/yaccfile.tab.cpp"
+    break;
+
+  case 27: /* type_specifier: U64_TYPE  */
+#line 272 "yaccfile.grm"
+                  { (yyval.str) = new std::string("u64"); }
+#line 1644 "build/yaccfile.tab.cpp"
+    break;
+
+  case 28: /* type_specifier: BOOL_TYPE  */
+#line 273 "yaccfile.grm"
+                  { (yyval.str) = new std::string("bool"); }
+#line 1650 "build/yaccfile.tab.cpp"
+    break;
+
+  case 29: /* type_specifier: IDENTIFIER  */
+#line 274 "yaccfile.grm"
+                  { (yyval.str) = (yyvsp[0].str); }
+#line 1656 "build/yaccfile.tab.cpp"
+    break;
+
+  case 30: /* block: LBRACE statement_list RBRACE  */
+#line 279 "yaccfile.grm"
         { 
             (yyval.stmt) = createBlock((yyvsp[-1].stmt_list));
             delete (yyvsp[-1].stmt_list);
         }
-#line 1591 "build/yaccfile.tab.cpp"
+#line 1665 "build/yaccfile.tab.cpp"
     break;
 
-  case 24: /* block: LBRACE statement_list expression RBRACE  */
-#line 258 "yaccfile.grm"
+  case 31: /* block: LBRACE statement_list expression RBRACE  */
+#line 284 "yaccfile.grm"
         { 
             (yyvsp[-2].stmt_list)->push_back(new ExpressionStatement(ExprPtr((yyvsp[-1].expr))));
             (yyval.stmt) = createBlock((yyvsp[-2].stmt_list));
             delete (yyvsp[-2].stmt_list);
         }
-#line 1601 "build/yaccfile.tab.cpp"
+#line 1675 "build/yaccfile.tab.cpp"
     break;
 
-  case 25: /* block: LBRACE RBRACE  */
-#line 264 "yaccfile.grm"
+  case 32: /* block: LBRACE RBRACE  */
+#line 290 "yaccfile.grm"
         { 
             auto empty_list = new std::vector<Statement*>();
             (yyval.stmt) = createBlock(empty_list);
             delete empty_list;
         }
-#line 1611 "build/yaccfile.tab.cpp"
+#line 1685 "build/yaccfile.tab.cpp"
     break;
 
-  case 26: /* print_statement: PRINTVAR IDENTIFIER SEMICOLON  */
-#line 273 "yaccfile.grm"
-        { (yyval.stmt) = new PrintStatement(ExprPtr(new Variable(*(yyvsp[-1].str)))); delete (yyvsp[-1].str); }
-#line 1617 "build/yaccfile.tab.cpp"
-    break;
-
-  case 27: /* print_statement: PRINTSTRING expression SEMICOLON  */
-#line 275 "yaccfile.grm"
-        { (yyval.stmt) = new PrintStatement(ExprPtr((yyvsp[-1].expr))); }
-#line 1623 "build/yaccfile.tab.cpp"
-    break;
-
-  case 28: /* print_statement: MACRO_CALL LPAREN STRING_LITERAL RPAREN SEMICOLON  */
-#line 277 "yaccfile.grm"
-        { 
-            // Extract variable name from "{varname}" format
-            std::string var_name = *(yyvsp[-2].str);
-            if (var_name.size() >= 2 && var_name.front() == '{' && var_name.back() == '}') {
-                var_name = var_name.substr(1, var_name.length() - 2);
-                (yyval.stmt) = new PrintStatement(ExprPtr(new Variable(var_name))); 
-            } else {
-                (yyval.stmt) = new PrintStatement(ExprPtr(new Variable(*(yyvsp[-2].str)))); 
-            }
-            delete (yyvsp[-2].str); 
-        }
-#line 1639 "build/yaccfile.tab.cpp"
-    break;
-
-  case 29: /* if_statement: IF LPAREN expression RPAREN block  */
-#line 292 "yaccfile.grm"
-        { (yyval.stmt) = new IfStatement(ExprPtr((yyvsp[-2].expr)), StmtPtr((yyvsp[0].stmt)), nullptr); }
-#line 1645 "build/yaccfile.tab.cpp"
-    break;
-
-  case 30: /* if_statement: IF LPAREN expression RPAREN block ELSE block  */
-#line 294 "yaccfile.grm"
-        { (yyval.stmt) = new IfStatement(ExprPtr((yyvsp[-4].expr)), StmtPtr((yyvsp[-2].stmt)), StmtPtr((yyvsp[0].stmt))); }
-#line 1651 "build/yaccfile.tab.cpp"
-    break;
-
-  case 31: /* while_statement: WHILE LPAREN expression RPAREN block  */
+  case 33: /* print_statement: PRINTLN LPAREN STRING_LITERAL COMMA expression RPAREN SEMICOLON  */
 #line 299 "yaccfile.grm"
-        { (yyval.stmt) = new WhileStatement(ExprPtr((yyvsp[-2].expr)), StmtPtr((yyvsp[0].stmt))); }
-#line 1657 "build/yaccfile.tab.cpp"
+        {
+            (yyval.stmt) = new PrintStatement(ExprPtr((yyvsp[-2].expr)));
+            delete (yyvsp[-4].str);
+        }
+#line 1694 "build/yaccfile.tab.cpp"
     break;
 
-  case 32: /* return_statement: RETURN expression SEMICOLON  */
+  case 34: /* print_statement: PRINTLN LPAREN STRING_LITERAL RPAREN SEMICOLON  */
 #line 304 "yaccfile.grm"
-        { (yyval.stmt) = new ReturnStatement(ExprPtr((yyvsp[-1].expr))); }
-#line 1663 "build/yaccfile.tab.cpp"
-    break;
-
-  case 33: /* return_statement: RETURN SEMICOLON  */
-#line 306 "yaccfile.grm"
-        { (yyval.stmt) = new ReturnStatement(nullptr); }
-#line 1669 "build/yaccfile.tab.cpp"
-    break;
-
-  case 34: /* expression_statement: expression SEMICOLON  */
-#line 311 "yaccfile.grm"
-        { (yyval.stmt) = new ExpressionStatement(ExprPtr((yyvsp[-1].expr))); }
-#line 1675 "build/yaccfile.tab.cpp"
-    break;
-
-  case 35: /* expression: DEC_LITERAL  */
-#line 316 "yaccfile.grm"
-        { (yyval.expr) = new IntegerLiteral((yyvsp[0].num)); }
-#line 1681 "build/yaccfile.tab.cpp"
-    break;
-
-  case 36: /* expression: TRUE  */
-#line 318 "yaccfile.grm"
-        { (yyval.expr) = new BooleanLiteral(true); }
-#line 1687 "build/yaccfile.tab.cpp"
-    break;
-
-  case 37: /* expression: FALSE  */
-#line 320 "yaccfile.grm"
-        { (yyval.expr) = new BooleanLiteral(false); }
-#line 1693 "build/yaccfile.tab.cpp"
-    break;
-
-  case 38: /* expression: IDENTIFIER  */
-#line 322 "yaccfile.grm"
-        { (yyval.expr) = new Variable(*(yyvsp[0].str)); delete (yyvsp[0].str); }
-#line 1699 "build/yaccfile.tab.cpp"
-    break;
-
-  case 39: /* expression: IDENTIFIER EQ expression  */
-#line 324 "yaccfile.grm"
-        { 
-            auto var = ExprPtr(new Variable(*(yyvsp[-2].str)));
-            (yyval.expr) = new AssignmentExpression(var, ExprPtr((yyvsp[0].expr)));
+        {
+            (yyval.stmt) = new PrintStatement(ExprPtr(new StringLiteral(*(yyvsp[-2].str))));
             delete (yyvsp[-2].str);
         }
-#line 1709 "build/yaccfile.tab.cpp"
+#line 1703 "build/yaccfile.tab.cpp"
     break;
 
-  case 40: /* expression: expression binary_operator expression  */
-#line 330 "yaccfile.grm"
+  case 35: /* print_statement: PRINTVAR IDENTIFIER SEMICOLON  */
+#line 309 "yaccfile.grm"
+        {
+            (yyval.stmt) = new PrintStatement(ExprPtr(new Variable(*(yyvsp[-1].str))));
+            delete (yyvsp[-1].str);
+        }
+#line 1712 "build/yaccfile.tab.cpp"
+    break;
+
+  case 36: /* print_statement: PRINTSTRING STRING_LITERAL SEMICOLON  */
+#line 314 "yaccfile.grm"
+        {
+            (yyval.stmt) = new PrintStatement(ExprPtr(new StringLiteral(*(yyvsp[-1].str))));
+            delete (yyvsp[-1].str);
+        }
+#line 1721 "build/yaccfile.tab.cpp"
+    break;
+
+  case 37: /* if_statement: IF LPAREN expression RPAREN block  */
+#line 322 "yaccfile.grm"
+        { (yyval.stmt) = new IfStatement(ExprPtr((yyvsp[-2].expr)), StmtPtr((yyvsp[0].stmt)), nullptr); }
+#line 1727 "build/yaccfile.tab.cpp"
+    break;
+
+  case 38: /* if_statement: IF LPAREN expression RPAREN block ELSE block  */
+#line 324 "yaccfile.grm"
+        { (yyval.stmt) = new IfStatement(ExprPtr((yyvsp[-4].expr)), StmtPtr((yyvsp[-2].stmt)), StmtPtr((yyvsp[0].stmt))); }
+#line 1733 "build/yaccfile.tab.cpp"
+    break;
+
+  case 39: /* while_statement: WHILE LPAREN expression RPAREN block  */
+#line 329 "yaccfile.grm"
+        { (yyval.stmt) = new WhileStatement(ExprPtr((yyvsp[-2].expr)), StmtPtr((yyvsp[0].stmt))); }
+#line 1739 "build/yaccfile.tab.cpp"
+    break;
+
+  case 40: /* return_statement: RETURN expression SEMICOLON  */
+#line 334 "yaccfile.grm"
+        { (yyval.stmt) = new ReturnStatement(ExprPtr((yyvsp[-1].expr))); }
+#line 1745 "build/yaccfile.tab.cpp"
+    break;
+
+  case 41: /* return_statement: RETURN SEMICOLON  */
+#line 336 "yaccfile.grm"
+        { (yyval.stmt) = new ReturnStatement(nullptr); }
+#line 1751 "build/yaccfile.tab.cpp"
+    break;
+
+  case 42: /* expression_statement: expression SEMICOLON  */
+#line 341 "yaccfile.grm"
+        { (yyval.stmt) = new ExpressionStatement(ExprPtr((yyvsp[-1].expr))); }
+#line 1757 "build/yaccfile.tab.cpp"
+    break;
+
+  case 43: /* expression: DEC_LITERAL  */
+#line 346 "yaccfile.grm"
+        { (yyval.expr) = new IntegerLiteral((yyvsp[0].num)); }
+#line 1763 "build/yaccfile.tab.cpp"
+    break;
+
+  case 44: /* expression: TRUE  */
+#line 348 "yaccfile.grm"
+        { (yyval.expr) = new BooleanLiteral(true); }
+#line 1769 "build/yaccfile.tab.cpp"
+    break;
+
+  case 45: /* expression: FALSE  */
+#line 350 "yaccfile.grm"
+        { (yyval.expr) = new BooleanLiteral(false); }
+#line 1775 "build/yaccfile.tab.cpp"
+    break;
+
+  case 46: /* expression: IDENTIFIER  */
+#line 352 "yaccfile.grm"
+        { (yyval.expr) = new Variable(*(yyvsp[0].str)); delete (yyvsp[0].str); }
+#line 1781 "build/yaccfile.tab.cpp"
+    break;
+
+  case 47: /* expression: IDENTIFIER EQ expression  */
+#line 354 "yaccfile.grm"
+        { 
+            (yyval.expr) = new AssignmentExpression(
+                ExprPtr(new Variable(*(yyvsp[-2].str))), 
+                ExprPtr((yyvsp[0].expr))
+            );
+            delete (yyvsp[-2].str);
+        }
+#line 1793 "build/yaccfile.tab.cpp"
+    break;
+
+  case 48: /* expression: IDENTIFIER PLUSEQ expression  */
+#line 362 "yaccfile.grm"
+        { 
+            // Create a compound assignment node
+            auto target = ExprPtr(new Variable(*(yyvsp[-2].str)));
+            auto binop = ExprPtr(new BinaryOperation(
+                target->clone(),
+                "+=",
+                ExprPtr((yyvsp[0].expr))
+            ));
+            (yyval.expr) = new AssignmentExpression(target, binop);
+            delete (yyvsp[-2].str);
+        }
+#line 1809 "build/yaccfile.tab.cpp"
+    break;
+
+  case 49: /* expression: IDENTIFIER MINUSEQ expression  */
+#line 374 "yaccfile.grm"
+        {
+            // Create a compound assignment node
+            auto target = ExprPtr(new Variable(*(yyvsp[-2].str)));
+            auto binop = ExprPtr(new BinaryOperation(
+                target->clone(),
+                "-=",
+                ExprPtr((yyvsp[0].expr))
+            ));
+            (yyval.expr) = new AssignmentExpression(target, binop);
+            delete (yyvsp[-2].str);
+        }
+#line 1825 "build/yaccfile.tab.cpp"
+    break;
+
+  case 50: /* expression: expression binary_operator expression  */
+#line 386 "yaccfile.grm"
         { 
             (yyval.expr) = new BinaryOperation(
                 ExprPtr((yyvsp[-2].expr)),
@@ -1718,123 +1834,89 @@ yyreduce:
             );
             delete (yyvsp[-1].op);
         }
-#line 1722 "build/yaccfile.tab.cpp"
-    break;
-
-  case 41: /* expression: IDENTIFIER PLUSEQ expression  */
-#line 339 "yaccfile.grm"
-        { 
-            std::string name(*(yyvsp[-2].str));
-            (yyval.expr) = new AssignmentExpression(
-                ExprPtr(new Variable(name)),
-                ExprPtr(new BinaryOperation(
-                    ExprPtr(new Variable(name)),
-                    "+",
-                    ExprPtr((yyvsp[0].expr))
-                ))
-            );
-            delete (yyvsp[-2].str);
-        }
-#line 1739 "build/yaccfile.tab.cpp"
-    break;
-
-  case 42: /* expression: IDENTIFIER MINUSEQ expression  */
-#line 352 "yaccfile.grm"
-        {
-            std::string name(*(yyvsp[-2].str));
-            (yyval.expr) = new AssignmentExpression(
-                ExprPtr(new Variable(name)),
-                ExprPtr(new BinaryOperation(
-                    ExprPtr(new Variable(name)),
-                    "-",
-                    ExprPtr((yyvsp[0].expr))
-                ))
-            );
-            delete (yyvsp[-2].str);
-        }
-#line 1756 "build/yaccfile.tab.cpp"
-    break;
-
-  case 43: /* binary_operator: PLUS  */
-#line 367 "yaccfile.grm"
-                { (yyval.op) = new std::string("+"); }
-#line 1762 "build/yaccfile.tab.cpp"
-    break;
-
-  case 44: /* binary_operator: MINUS  */
-#line 368 "yaccfile.grm"
-                { (yyval.op) = new std::string("-"); }
-#line 1768 "build/yaccfile.tab.cpp"
-    break;
-
-  case 45: /* binary_operator: STAR  */
-#line 369 "yaccfile.grm"
-                { (yyval.op) = new std::string("*"); }
-#line 1774 "build/yaccfile.tab.cpp"
-    break;
-
-  case 46: /* binary_operator: SLASH  */
-#line 370 "yaccfile.grm"
-                { (yyval.op) = new std::string("/"); }
-#line 1780 "build/yaccfile.tab.cpp"
-    break;
-
-  case 47: /* binary_operator: ANDAND  */
-#line 371 "yaccfile.grm"
-                { (yyval.op) = new std::string("&&"); }
-#line 1786 "build/yaccfile.tab.cpp"
-    break;
-
-  case 48: /* binary_operator: OROR  */
-#line 372 "yaccfile.grm"
-                { (yyval.op) = new std::string("||"); }
-#line 1792 "build/yaccfile.tab.cpp"
-    break;
-
-  case 49: /* binary_operator: GT  */
-#line 373 "yaccfile.grm"
-                { (yyval.op) = new std::string(">"); }
-#line 1798 "build/yaccfile.tab.cpp"
-    break;
-
-  case 50: /* binary_operator: GE  */
-#line 374 "yaccfile.grm"
-                { (yyval.op) = new std::string(">="); }
-#line 1804 "build/yaccfile.tab.cpp"
-    break;
-
-  case 51: /* binary_operator: LT  */
-#line 375 "yaccfile.grm"
-                { (yyval.op) = new std::string("<"); }
-#line 1810 "build/yaccfile.tab.cpp"
-    break;
-
-  case 52: /* binary_operator: LE  */
-#line 376 "yaccfile.grm"
-                { (yyval.op) = new std::string("<="); }
-#line 1816 "build/yaccfile.tab.cpp"
-    break;
-
-  case 53: /* binary_operator: EQEQ  */
-#line 377 "yaccfile.grm"
-                { (yyval.op) = new std::string("=="); }
-#line 1822 "build/yaccfile.tab.cpp"
-    break;
-
-  case 54: /* binary_operator: NE  */
-#line 378 "yaccfile.grm"
-                { (yyval.op) = new std::string("!="); }
-#line 1828 "build/yaccfile.tab.cpp"
-    break;
-
-  case 55: /* binary_operator: AMPERSAND  */
-#line 379 "yaccfile.grm"
-                { (yyval.op) = new std::string("&"); }
-#line 1834 "build/yaccfile.tab.cpp"
-    break;
-
-
 #line 1838 "build/yaccfile.tab.cpp"
+    break;
+
+  case 51: /* binary_operator: PLUS  */
+#line 397 "yaccfile.grm"
+                { (yyval.op) = new std::string("+"); }
+#line 1844 "build/yaccfile.tab.cpp"
+    break;
+
+  case 52: /* binary_operator: MINUS  */
+#line 398 "yaccfile.grm"
+                { (yyval.op) = new std::string("-"); }
+#line 1850 "build/yaccfile.tab.cpp"
+    break;
+
+  case 53: /* binary_operator: STAR  */
+#line 399 "yaccfile.grm"
+                { (yyval.op) = new std::string("*"); }
+#line 1856 "build/yaccfile.tab.cpp"
+    break;
+
+  case 54: /* binary_operator: SLASH  */
+#line 400 "yaccfile.grm"
+                { (yyval.op) = new std::string("/"); }
+#line 1862 "build/yaccfile.tab.cpp"
+    break;
+
+  case 55: /* binary_operator: ANDAND  */
+#line 401 "yaccfile.grm"
+                { (yyval.op) = new std::string("&&"); }
+#line 1868 "build/yaccfile.tab.cpp"
+    break;
+
+  case 56: /* binary_operator: OROR  */
+#line 402 "yaccfile.grm"
+                { (yyval.op) = new std::string("||"); }
+#line 1874 "build/yaccfile.tab.cpp"
+    break;
+
+  case 57: /* binary_operator: GT  */
+#line 403 "yaccfile.grm"
+                { (yyval.op) = new std::string(">"); }
+#line 1880 "build/yaccfile.tab.cpp"
+    break;
+
+  case 58: /* binary_operator: GE  */
+#line 404 "yaccfile.grm"
+                { (yyval.op) = new std::string(">="); }
+#line 1886 "build/yaccfile.tab.cpp"
+    break;
+
+  case 59: /* binary_operator: LT  */
+#line 405 "yaccfile.grm"
+                { (yyval.op) = new std::string("<"); }
+#line 1892 "build/yaccfile.tab.cpp"
+    break;
+
+  case 60: /* binary_operator: LE  */
+#line 406 "yaccfile.grm"
+                { (yyval.op) = new std::string("<="); }
+#line 1898 "build/yaccfile.tab.cpp"
+    break;
+
+  case 61: /* binary_operator: EQEQ  */
+#line 407 "yaccfile.grm"
+                { (yyval.op) = new std::string("=="); }
+#line 1904 "build/yaccfile.tab.cpp"
+    break;
+
+  case 62: /* binary_operator: NE  */
+#line 408 "yaccfile.grm"
+                { (yyval.op) = new std::string("!="); }
+#line 1910 "build/yaccfile.tab.cpp"
+    break;
+
+  case 63: /* binary_operator: AMPERSAND  */
+#line 409 "yaccfile.grm"
+                { (yyval.op) = new std::string("&"); }
+#line 1916 "build/yaccfile.tab.cpp"
+    break;
+
+
+#line 1920 "build/yaccfile.tab.cpp"
 
       default: break;
     }
@@ -2027,7 +2109,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 382 "yaccfile.grm"
+#line 412 "yaccfile.grm"
 
 
 void yyerror(const char* str) {

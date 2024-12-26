@@ -103,8 +103,14 @@ extern int yydebug;
     RETURN = 295,                  /* RETURN  */
     MACRO_CALL = 296,              /* MACRO_CALL  */
     STRING_LITERAL = 297,          /* STRING_LITERAL  */
-    THEN = 298,                    /* THEN  */
-    LOWER_THAN_ELSE = 299          /* LOWER_THAN_ELSE  */
+    PRINTLN = 298,                 /* PRINTLN  */
+    I32_TYPE = 299,                /* I32_TYPE  */
+    I64_TYPE = 300,                /* I64_TYPE  */
+    U32_TYPE = 301,                /* U32_TYPE  */
+    U64_TYPE = 302,                /* U64_TYPE  */
+    BOOL_TYPE = 303,               /* BOOL_TYPE  */
+    THEN = 304,                    /* THEN  */
+    LOWER_THAN_ELSE = 305          /* LOWER_THAN_ELSE  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -113,7 +119,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 69 "yaccfile.grm"
+#line 71 "yaccfile.grm"
 
     std::string* str;
     int num;
@@ -123,8 +129,9 @@ union YYSTYPE
     std::vector<Statement*>* stmt_list;
     std::vector<std::string>* param_list;
     std::string* op;
+    ASTNode* node;
 
-#line 128 "build/yaccfile.tab.hpp"
+#line 135 "build/yaccfile.tab.hpp"
 
 };
 typedef union YYSTYPE YYSTYPE;

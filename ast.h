@@ -88,12 +88,15 @@ public:
 class LetStatement : public Statement {
     std::string name;
     bool is_mutable;
+    ExprPtr type_specifier;
     ExprPtr initializer;
 public:
-    LetStatement(const std::string& n, bool mut, ExprPtr init);
+    LetStatement(const std::string& n, bool mut, ExprPtr type, ExprPtr init = nullptr)
+        : name(n), is_mutable(mut), type_specifier(std::move(type)), initializer(std::move(init)) {}
     const std::string& getName() const;
     bool isMutable() const;
     const Expression* getInitializer() const;
+    const Expression* getTypeSpecifier() const { return type_specifier.get(); }
     void print(int indent) const override;
     Statement* clone() const override;
 };
@@ -204,4 +207,34 @@ public:
 private:
     ExprPtr lhs;
     ExprPtr rhs;
+};
+
+class TypeSpecifier : public Expression {
+private:
+    std::string type_name;
+public:
+    explicit TypeSpecifier(const std::string& name) : type_name(name) {}
+    std::string getType() const override { return type_name; }
+    ExprPtr clone() const override { 
+        return std::make_shared<TypeSpecifier>(type_name); 
+    }
+    void print(int indent) const override {
+        printIndent(indent);
+        std::cout << "Type: " << type_name << std::endl;
+    }
+};
+
+class StringLiteral : public Expression {
+    std::string value;
+public:
+    explicit StringLiteral(const std::string& v) : value(v) {}
+    const std::string& getValue() const { return value; }
+    std::string getType() const override { return "string"; }
+    ExprPtr clone() const override {
+        return std::make_shared<StringLiteral>(value);
+    }
+    void print(int indent) const override {
+        printIndent(indent);
+        std::cout << "StringLiteral: " << value << std::endl;
+    }
 };

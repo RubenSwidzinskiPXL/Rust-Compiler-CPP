@@ -8,6 +8,7 @@ private:
     struct Symbol {
         std::string type;
         bool is_mutable;
+        bool is_initialized;
     };
     
     std::map<std::string, Symbol> symbolTable;

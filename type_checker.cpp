@@ -34,13 +34,38 @@ void TypeChecker::checkLet(const LetStatement* let) {
         throw std::runtime_error("Variable '" + let->getName() + "' already declared");
     }
     
-    std::string init_type = checkExpression(let->getInitializer());
-    symbolTable[let->getName()] = Symbol{init_type, let->isMutable()};
+    // Get type from type specifier
+    std::string type = let->getTypeSpecifier()->getType();
+    
+    bool is_initialized = let->getInitializer() != nullptr;
+    
+    // If there's an initializer, check its type
+    if (is_initialized) {
+        std::string init_type = checkExpression(let->getInitializer());
+        if (init_type != type) {
+            throw std::runtime_error("Type mismatch in initialization of '" + let->getName() + 
+                "': expected " + type + ", got " + init_type);
+        }
+    }
+    
+    // Add to symbol table
+    symbolTable[let->getName()] = Symbol{type, let->isMutable(), is_initialized};
 }
 
 std::string TypeChecker::checkExpression(const Expression* expr) {
     if (!expr) {
         throw std::runtime_error("Null expression in type checker");
+    }
+
+    if (auto var = dynamic_cast<const Variable*>(expr)) {
+        auto it = symbolTable.find(var->getName());
+        if (it == symbolTable.end()) {
+            throw std::runtime_error("Use of undeclared variable '" + var->getName() + "'");
+        }
+        if (!it->second.is_initialized) {
+            throw std::runtime_error("Use of uninitialized variable '" + var->getName() + "'");
+        }
+        return it->second.type;
     }
 
     if (auto assign = dynamic_cast<const AssignmentExpression*>(expr)) {
@@ -49,15 +74,31 @@ std::string TypeChecker::checkExpression(const Expression* expr) {
             if (it == symbolTable.end()) {
                 throw std::runtime_error("Use of undeclared variable '" + var->getName() + "'");
             }
-            if (!it->second.is_mutable) {
+            
+            // Allow assignment if variable is mutable OR not yet initialized
+            if (it->second.is_initialized && !it->second.is_mutable) {
                 throw std::runtime_error("Cannot assign to immutable variable '" + var->getName() + "'");
             }
+            
             std::string rhs_type = checkExpression(assign->getValue());
             if (rhs_type != it->second.type) {
                 throw std::runtime_error("Type mismatch in assignment to '" + var->getName() + "'");
             }
+            
+            // Mark as initialized after successful assignment
+            it->second.is_initialized = true;
             return it->second.type;
         }
+        throw std::runtime_error("Invalid assignment target");
+    }
+
+    if (dynamic_cast<const IntegerLiteral*>(expr)) {
+        return "i32";  // Integer literals are i32 by default
+    }
+
+    if (auto boolLit = dynamic_cast<const BooleanLiteral*>(expr)) {
+        (void)boolLit; // Silence unused variable warning
+        return "bool";
     }
 
     if (auto binop = dynamic_cast<const BinaryOperation*>(expr)) {
@@ -72,29 +113,14 @@ std::string TypeChecker::checkExpression(const Expression* expr) {
                     throw std::runtime_error("Cannot modify immutable variable '" + var->getName() + "' with " + op);
                 }
                 std::string right_type = checkExpression(binop->getRight());
-                if (it->second.type != "int" || right_type != "int") {
+                if ((it->second.type != "i32" && it->second.type != "int") || 
+                    (right_type != "i32" && right_type != "int")) {
                     throw std::runtime_error("Compound assignment requires integer operands");
                 }
-                return "int";
+                return "i32";
             }
         }
         return checkBinaryOp(binop);
-    }
-
-    if (auto intLit = dynamic_cast<const IntegerLiteral*>(expr)) {
-        (void)intLit; // Silence unused variable warning
-        return "int";
-    }
-    if (auto boolLit = dynamic_cast<const BooleanLiteral*>(expr)) {
-        (void)boolLit; // Silence unused variable warning
-        return "bool";
-    }
-    if (auto var = dynamic_cast<const Variable*>(expr)) {
-        auto it = symbolTable.find(var->getName());
-        if (it == symbolTable.end()) {
-            throw std::runtime_error("Use of undeclared variable '" + var->getName() + "'");
-        }
-        return it->second.type;
     }
 
     throw std::runtime_error("Unknown expression type");
@@ -108,10 +134,11 @@ std::string TypeChecker::checkBinaryOp(const BinaryOperation* op) {
     std::string op_symbol = op->getOperator();
     
     if (op_symbol == "+" || op_symbol == "-" || op_symbol == "*" || op_symbol == "/") {
-        if (left_type != "int" || right_type != "int") {
+        if ((left_type != "i32" && left_type != "int") || 
+            (right_type != "i32" && right_type != "int")) {
             throw std::runtime_error("Arithmetic operators require integer operands");
         }
-        return "int";
+        return "i32";  // Always return i32 for consistency
     }
     
     if (op_symbol == "==" || op_symbol == "!=" || 
@@ -139,7 +166,7 @@ void TypeChecker::checkFunction(const FunctionDefinition* func) {
     
     // Add parameters to symbol table
     for (const auto& param : func->getParameters()) {
-        symbolTable[param] = Symbol{"int", false};  // Default to int for now, can be enhanced later
+        symbolTable[param] = Symbol{"int", false, true};  // Parameters are always initialized
     }
     
     // Check function body

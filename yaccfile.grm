@@ -50,6 +50,8 @@ void cleanup_ast() {
 %token PLUSEQ MINUSEQ ANDAND OROR NOT GT GE LT LE
 %token EQEQ NE AMPERSAND IF ELSE WHILE MUT COMMA RETURN
 %token MACRO_CALL STRING_LITERAL
+%token PRINTLN
+%token I32_TYPE I64_TYPE U32_TYPE U64_TYPE BOOL_TYPE
 
 /* Operator precedence and associativity */
 %left OROR
@@ -59,10 +61,10 @@ void cleanup_ast() {
 %left PLUS MINUS
 %left STAR SLASH
 %right NOT AMPERSAND
+%right PLUSEQ MINUSEQ
 %nonassoc THEN
 %nonassoc ELSE
 %nonassoc LOWER_THAN_ELSE
-%right PLUSEQ MINUSEQ
 
 %defines
 
@@ -75,7 +77,8 @@ void cleanup_ast() {
     std::vector<Statement*>* stmt_list;
     std::vector<std::string>* param_list;
     std::string* op;
-}
+    ASTNode* node;
+};
 
 %type <expr> expression
 %type <stmt> statement let_statement function_definition if_statement
@@ -129,31 +132,49 @@ statement
     ;
 
 let_statement
-    : LET MUT IDENTIFIER COLON type_specifier EQ expression SEMICOLON
+    : LET IDENTIFIER COLON type_specifier SEMICOLON
         { 
-            std::string name(*$3);
-            $$ = new LetStatement(name, true, ExprPtr($7)); 
-            delete $3;
-            delete $5;
+            std::string name(*$2);
+            std::string type(*$4);
+            $$ = new LetStatement(name, false, ExprPtr(new TypeSpecifier(type)));
+            delete $2;
+            delete $4;
         }
     | LET IDENTIFIER COLON type_specifier EQ expression SEMICOLON
         { 
             std::string name(*$2);
-            $$ = new LetStatement(name, false, ExprPtr($6)); 
+            std::string type(*$4);
+            $$ = new LetStatement(name, false, ExprPtr(new TypeSpecifier(type)), ExprPtr($6));
             delete $2;
             delete $4;
         }
-    | LET MUT IDENTIFIER EQ expression SEMICOLON
+    | LET MUT IDENTIFIER COLON type_specifier SEMICOLON
         { 
             std::string name(*$3);
-            $$ = new LetStatement(name, true, ExprPtr($5)); 
+            std::string type(*$5);
+            $$ = new LetStatement(name, true, ExprPtr(new TypeSpecifier(type)));
             delete $3;
+            delete $5;
+        }
+    | LET MUT IDENTIFIER COLON type_specifier EQ expression SEMICOLON
+        { 
+            std::string name(*$3);
+            std::string type(*$5);
+            $$ = new LetStatement(name, true, ExprPtr(new TypeSpecifier(type)), ExprPtr($7));
+            delete $3;
+            delete $5;
         }
     | LET IDENTIFIER EQ expression SEMICOLON
         { 
             std::string name(*$2);
             $$ = new LetStatement(name, false, ExprPtr($4)); 
             delete $2;
+        }
+    | LET MUT IDENTIFIER EQ expression SEMICOLON
+        { 
+            std::string name(*$3);
+            $$ = new LetStatement(name, true, ExprPtr($5)); 
+            delete $3;
         }
     ;
 
@@ -245,7 +266,12 @@ parameter_list
     ;
 
 type_specifier
-    : IDENTIFIER    { $$ = $1; }
+    : I32_TYPE    { $$ = new std::string("i32"); }
+    | I64_TYPE    { $$ = new std::string("i64"); }
+    | U32_TYPE    { $$ = new std::string("u32"); }
+    | U64_TYPE    { $$ = new std::string("u64"); }
+    | BOOL_TYPE   { $$ = new std::string("bool"); }
+    | IDENTIFIER  { $$ = $1; }
     ;
 
 block
@@ -269,21 +295,25 @@ block
     ;
 
 print_statement
-    : PRINTVAR IDENTIFIER SEMICOLON
-        { $$ = new PrintStatement(ExprPtr(new Variable(*$2))); delete $2; }
-    | PRINTSTRING expression SEMICOLON
-        { $$ = new PrintStatement(ExprPtr($2)); }
-    | MACRO_CALL LPAREN STRING_LITERAL RPAREN SEMICOLON
-        { 
-            // Extract variable name from "{varname}" format
-            std::string var_name = *$3;
-            if (var_name.size() >= 2 && var_name.front() == '{' && var_name.back() == '}') {
-                var_name = var_name.substr(1, var_name.length() - 2);
-                $$ = new PrintStatement(ExprPtr(new Variable(var_name))); 
-            } else {
-                $$ = new PrintStatement(ExprPtr(new Variable(*$3))); 
-            }
-            delete $3; 
+    : PRINTLN LPAREN STRING_LITERAL COMMA expression RPAREN SEMICOLON
+        {
+            $$ = new PrintStatement(ExprPtr($5));
+            delete $3;
+        }
+    | PRINTLN LPAREN STRING_LITERAL RPAREN SEMICOLON
+        {
+            $$ = new PrintStatement(ExprPtr(new StringLiteral(*$3)));
+            delete $3;
+        }
+    | PRINTVAR IDENTIFIER SEMICOLON
+        {
+            $$ = new PrintStatement(ExprPtr(new Variable(*$2)));
+            delete $2;
+        }
+    | PRINTSTRING STRING_LITERAL SEMICOLON
+        {
+            $$ = new PrintStatement(ExprPtr(new StringLiteral(*$2)));
+            delete $2;
         }
     ;
 
@@ -322,8 +352,34 @@ expression
         { $$ = new Variable(*$1); delete $1; }
     | IDENTIFIER EQ expression
         { 
-            auto var = ExprPtr(new Variable(*$1));
-            $$ = new AssignmentExpression(var, ExprPtr($3));
+            $$ = new AssignmentExpression(
+                ExprPtr(new Variable(*$1)), 
+                ExprPtr($3)
+            );
+            delete $1;
+        }
+    | IDENTIFIER PLUSEQ expression
+        { 
+            // Create a compound assignment node
+            auto target = ExprPtr(new Variable(*$1));
+            auto binop = ExprPtr(new BinaryOperation(
+                target->clone(),
+                "+=",
+                ExprPtr($3)
+            ));
+            $$ = new AssignmentExpression(target, binop);
+            delete $1;
+        }
+    | IDENTIFIER MINUSEQ expression
+        {
+            // Create a compound assignment node
+            auto target = ExprPtr(new Variable(*$1));
+            auto binop = ExprPtr(new BinaryOperation(
+                target->clone(),
+                "-=",
+                ExprPtr($3)
+            ));
+            $$ = new AssignmentExpression(target, binop);
             delete $1;
         }
     | expression binary_operator expression
@@ -334,32 +390,6 @@ expression
                 ExprPtr($3)
             );
             delete $2;
-        }
-    | IDENTIFIER PLUSEQ expression
-        { 
-            std::string name(*$1);
-            $$ = new AssignmentExpression(
-                ExprPtr(new Variable(name)),
-                ExprPtr(new BinaryOperation(
-                    ExprPtr(new Variable(name)),
-                    "+",
-                    ExprPtr($3)
-                ))
-            );
-            delete $1;
-        }
-    | IDENTIFIER MINUSEQ expression
-        {
-            std::string name(*$1);
-            $$ = new AssignmentExpression(
-                ExprPtr(new Variable(name)),
-                ExprPtr(new BinaryOperation(
-                    ExprPtr(new Variable(name)),
-                    "-",
-                    ExprPtr($3)
-                ))
-            );
-            delete $1;
         }
     ;
 

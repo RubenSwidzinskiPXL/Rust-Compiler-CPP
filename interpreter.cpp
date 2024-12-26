@@ -22,6 +22,10 @@ void Interpreter::interpret(const std::vector<std::unique_ptr<Statement>>& state
 }
 
 Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
+    if (!expr) {
+        throw std::runtime_error("Null expression in interpreter");
+    }
+
     if (auto intLit = dynamic_cast<const IntegerLiteral*>(expr)) {
         return Value(intLit->getValue());
     }
@@ -31,18 +35,52 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
     if (auto var = dynamic_cast<const Variable*>(expr)) {
         return getValue(var->getName());
     }
+    if (auto assign = dynamic_cast<const AssignmentExpression*>(expr)) {
+        if (auto var = dynamic_cast<const Variable*>(assign->getTarget())) {
+            // Check if variable exists and is mutable
+            StackFrame* frame = current_frame;
+            bool found = false;
+            bool is_mutable = false;
+            while (frame) {
+                auto it = frame->variables.find(var->getName());
+                if (it != frame->variables.end()) {
+                    found = true;
+                    is_mutable = true;  // For now, assume all variables are mutable
+                    break;
+                }
+                frame = frame->parent;
+            }
+            
+            if (!found) {
+                throw std::runtime_error("Variable not found: " + var->getName());
+            }
+            if (!is_mutable) {
+                throw std::runtime_error("Cannot assign to immutable variable '" + var->getName() + "'");
+            }
+            
+            Value rhs = evaluateExpression(assign->getValue());
+            setValue(var->getName(), rhs);
+            return rhs;
+        }
+        throw std::runtime_error("Invalid assignment target");
+    }
+    if (dynamic_cast<const TypeSpecifier*>(expr)) {
+        // TypeSpecifier is only used during type checking, not during interpretation
+        return Value(0);  // Return a dummy value since this won't be used
+    }
     if (auto binop = dynamic_cast<const BinaryOperation*>(expr)) {
         std::string op = binop->getOperator();
+        Value left = evaluateExpression(binop->getLeft());
+        Value right = evaluateExpression(binop->getRight());
         
-        // Handle multiplication and division first
-        if (op == "*" || op == "/") {
-            Value left = evaluateExpression(binop->getLeft());
-            Value right = evaluateExpression(binop->getRight());
-            
+        // Handle arithmetic operations
+        if (op == "+" || op == "-" || op == "*" || op == "/") {
             if (left.type != Value::Type::Int || right.type != Value::Type::Int) {
                 throw std::runtime_error("Type mismatch in arithmetic operation");
             }
             
+            if (op == "+") return Value(left.int_val + right.int_val);
+            if (op == "-") return Value(left.int_val - right.int_val);
             if (op == "*") return Value(left.int_val * right.int_val);
             if (op == "/") {
                 if (right.int_val == 0) throw std::runtime_error("Division by zero");
@@ -50,27 +88,12 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
             }
         }
         
-        // Then handle addition and subtraction
-        if (op == "+" || op == "-") {
-            Value left = evaluateExpression(binop->getLeft());
-            Value right = evaluateExpression(binop->getRight());
-            
-            if (left.type != Value::Type::Int || right.type != Value::Type::Int) {
-                throw std::runtime_error("Type mismatch in arithmetic operation");
-            }
-            
-            if (op == "+") return Value(left.int_val + right.int_val);
-            if (op == "-") return Value(left.int_val - right.int_val);
-        }
-        
-        // Comparison operators
+        // Handle comparison operations
         if (op == "==" || op == "!=" || op == "<" || op == ">" || op == "<=" || op == ">=") {
-            Value left = evaluateExpression(binop->getLeft());
-            Value right = evaluateExpression(binop->getRight());
-            
             if (left.type != right.type) {
                 throw std::runtime_error("Type mismatch in comparison");
             }
+            
             if (left.type == Value::Type::Int) {
                 if (op == "==") return Value(left.int_val == right.int_val);
                 if (op == "!=") return Value(left.int_val != right.int_val);
@@ -84,11 +107,8 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
             }
         }
         
-        // Logical operators
+        // Handle logical operations
         if (op == "&&" || op == "||") {
-            Value left = evaluateExpression(binop->getLeft());
-            Value right = evaluateExpression(binop->getRight());
-            
             if (left.type != Value::Type::Bool || right.type != Value::Type::Bool) {
                 throw std::runtime_error("Logical operators require boolean operands");
             }
@@ -97,13 +117,9 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
         }
     }
     
-    if (auto assign = dynamic_cast<const AssignmentExpression*>(expr)) {
-        Value rhs = evaluateExpression(assign->getValue());
-        if (auto var = dynamic_cast<const Variable*>(assign->getTarget())) {
-            setValue(var->getName(), rhs);
-            return rhs;
-        }
-        throw std::runtime_error("Invalid assignment target");
+    if (auto strLit = dynamic_cast<const StringLiteral*>(expr)) {
+        // For now, we don't have a string type in Value, so this shouldn't actually happen
+        throw std::runtime_error("String literals not supported in this version");
     }
     
     throw std::runtime_error("Unknown expression type in interpreter");
@@ -111,51 +127,58 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
 
 void Interpreter::executeStatement(const Statement* stmt) {
     if (auto let = dynamic_cast<const LetStatement*>(stmt)) {
-        Value val = evaluateExpression(let->getInitializer());
-        current_frame->variables[let->getName()] = val;
-    }
-    else if (auto if_stmt = dynamic_cast<const IfStatement*>(stmt)) {
-        Value cond = evaluateExpression(if_stmt->getCondition());
-        if (cond.type != Value::Type::Bool) {
-            throw std::runtime_error("If condition must be boolean");
-        }
-        if (cond.bool_val) {
-            executeStatement(if_stmt->getThenBlock());
-        } else if (if_stmt->getElseBlock()) {
-            executeStatement(if_stmt->getElseBlock());
-        }
-    }
-    else if (auto while_stmt = dynamic_cast<const WhileStatement*>(stmt)) {
-        while (true) {
-            Value cond = evaluateExpression(while_stmt->getCondition());
-            if (cond.type != Value::Type::Bool) {
-                throw std::runtime_error("While condition must be boolean");
+        if (let->getInitializer()) {
+            Value val = evaluateExpression(let->getInitializer());
+            val.is_mutable = let->isMutable();  // Set mutability based on let statement
+            current_frame->variables[let->getName()] = val;
+        } else {
+            // Initialize with default value based on type
+            if (let->getTypeSpecifier()->getType() == "i32") {
+                current_frame->variables[let->getName()] = Value(0, let->isMutable());
+            } else if (let->getTypeSpecifier()->getType() == "bool") {
+                current_frame->variables[let->getName()] = Value(false, let->isMutable());
             }
-            if (!cond.bool_val) break;
-            executeStatement(while_stmt->getBody());
         }
     }
     else if (auto print = dynamic_cast<const PrintStatement*>(stmt)) {
         if (auto var = dynamic_cast<const Variable*>(print->getExpression())) {
-            // Strip "{" and "}" from variable name if present
             std::string varName = var->getName();
+            // Remove braces if present
             if (varName.front() == '{' && varName.back() == '}') {
                 varName = varName.substr(1, varName.length() - 2);
+            }
+            Value val = getValue(varName);
+            if (val.type == Value::Type::Int) {
+                std::cout << val.int_val << std::endl;
+            } else {
+                std::cout << (val.bool_val ? "true" : "false") << std::endl;
+            }
+        } else if (auto strLit = dynamic_cast<const StringLiteral*>(print->getExpression())) {
+            // Handle string literal by extracting variable name from within braces
+            std::string content = strLit->getValue();
+            // Remove the quotes if they exist
+            if (content.front() == '"' && content.back() == '"') {
+                content = content.substr(1, content.length() - 2);
+            }
+            if (content.front() == '{' && content.back() == '}') {
+                std::string varName = content.substr(1, content.length() - 2);
                 Value val = getValue(varName);
                 if (val.type == Value::Type::Int) {
                     std::cout << val.int_val << std::endl;
                 } else {
                     std::cout << (val.bool_val ? "true" : "false") << std::endl;
                 }
-                return;
+            } else {
+                throw std::runtime_error("Invalid print format - expected {variable}");
             }
-        }
-        // If not a variable with braces, evaluate normally
-        Value val = evaluateExpression(print->getExpression());
-        if (val.type == Value::Type::Int) {
-            std::cout << val.int_val << std::endl;
         } else {
-            std::cout << (val.bool_val ? "true" : "false") << std::endl;
+            // Regular print statement
+            Value val = evaluateExpression(print->getExpression());
+            if (val.type == Value::Type::Int) {
+                std::cout << val.int_val << std::endl;
+            } else {
+                std::cout << (val.bool_val ? "true" : "false") << std::endl;
+            }
         }
     }
     else if (auto block = dynamic_cast<const BlockStatement*>(stmt)) {
@@ -170,7 +193,12 @@ void Interpreter::executeStatement(const Statement* stmt) {
         current_frame = old_frame;
     }
     else if (auto expr_stmt = dynamic_cast<const ExpressionStatement*>(stmt)) {
-        evaluateExpression(expr_stmt->getExpression());
+        try {
+            evaluateExpression(expr_stmt->getExpression());
+        } catch (const std::runtime_error& e) {
+            // Add more context to the error
+            throw std::runtime_error(std::string("Runtime error in expression: ") + e.what());
+        }
     }
 }
 
