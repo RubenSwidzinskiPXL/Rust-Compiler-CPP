@@ -110,8 +110,7 @@ extern int yydebug;
     U64_TYPE = 302,                /* U64_TYPE  */
     BOOL_TYPE = 303,               /* BOOL_TYPE  */
     MAIN = 304,                    /* MAIN  */
-    LOWER_THAN_ELSE = 305,         /* LOWER_THAN_ELSE  */
-    UNARY = 306                    /* UNARY  */
+    LOWER_THAN_ELSE = 305          /* LOWER_THAN_ELSE  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -120,7 +119,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 72 "yaccfile.grm"
+#line 59 "yaccfile.grm"
 
     std::string* str;
     int num;
@@ -129,11 +128,9 @@ union YYSTYPE
     Statement* stmt;
     std::vector<Statement*>* stmt_list;
     std::vector<std::pair<std::string, std::string>>* param_list;
-    std::string* op;
-    ASTNode* node;
     std::vector<ExprPtr>* expr_list;
 
-#line 137 "build/yaccfile.tab.hpp"
+#line 134 "build/yaccfile.tab.hpp"
 
 };
 typedef union YYSTYPE YYSTYPE;

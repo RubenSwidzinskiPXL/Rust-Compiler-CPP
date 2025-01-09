@@ -10,32 +10,10 @@ void TypeChecker::check(const Statement* stmt) {
         throw std::runtime_error("Null statement in type checker");
     }
     
+    // First pass: register all functions
+    registerFunctions(stmt);
+    
     try {
-        // First pass: register all functions in the symbol table
-        if (auto block = dynamic_cast<const BlockStatement*>(stmt)) {
-            // Register all function declarations first
-            for (const auto& stmt : block->getStatements()) {
-                if (auto func = dynamic_cast<const FunctionDefinition*>(stmt.get())) {
-                    // Add function to symbol table with its return type
-                    symbolTable[func->getName()] = Symbol{
-                        func->getReturnType(),
-                        false,  // functions are immutable
-                        true    // functions are always initialized
-                    };
-                }
-            }
-
-            // Now check all statements including function bodies
-            for (const auto& stmt : block->getStatements()) {
-                if (auto func = dynamic_cast<const FunctionDefinition*>(stmt.get())) {
-                    checkFunction(func);
-                } else {
-                    check(stmt.get());
-                }
-            }
-            return; // Return here to avoid double-checking
-        }
-
         // For non-block statements, proceed with normal checking
         if (auto let = dynamic_cast<const LetStatement*>(stmt)) {
             checkLet(let);
@@ -43,9 +21,27 @@ void TypeChecker::check(const Statement* stmt) {
             checkFunction(func);
         } else if (auto expr_stmt = dynamic_cast<const ExpressionStatement*>(stmt)) {
             checkExpression(expr_stmt->getExpression());
+        } else if (auto block = dynamic_cast<const BlockStatement*>(stmt)) {
+            // Now check all statements including function bodies
+            for (const auto& stmt : block->getStatements()) {
+                check(stmt.get());
+            }
         }
     } catch (const std::runtime_error& e) {
         throw;
+    }
+}
+
+void TypeChecker::registerFunctions(const Statement* stmt) {
+    if (auto block = dynamic_cast<const BlockStatement*>(stmt)) {
+        for (const auto& s : block->getStatements()) {
+            registerFunctions(s.get());
+        }
+    } else if (auto func = dynamic_cast<const FunctionDefinition*>(stmt)) {
+        functionTable[func->getName()] = FunctionSignature{
+            func->getReturnType(),
+            func->getParameters()
+        };
     }
 }
 
@@ -87,17 +83,15 @@ std::string TypeChecker::checkExpression(const Expression* expr) {
 
     // Add function call handling
     if (auto funcCall = dynamic_cast<const FunctionCall*>(expr)) {
-        // Check if the function exists in our symbol table
-        auto it = symbolTable.find(funcCall->getName());
-        if (it == symbolTable.end()) {
+        auto it = functionTable.find(funcCall->getName());
+        if (it == functionTable.end()) {
             // For built-in functions like factorial, we'll trust their return type
-            // This is a simplification - in a real compiler you'd have a function table
             if (funcCall->getName() == "factorial") {
                 return "i32";
             }
             throw std::runtime_error("Call to undefined function '" + funcCall->getName() + "'");
         }
-        return it->second.type;
+        return it->second.return_type;
     }
 
     if (auto var = dynamic_cast<const Variable*>(expr)) {

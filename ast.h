@@ -352,3 +352,45 @@ private:
     std::string operator_type;
     ExprPtr rhs;
 };
+
+class ExpressionBlock : public Expression {
+public:
+    ExpressionBlock(std::vector<std::unique_ptr<Statement>> statements)
+        : statements_(std::move(statements)) {}
+    
+    virtual ~ExpressionBlock() = default;
+    
+    const std::vector<std::unique_ptr<Statement>>& getStatements() const {
+        return statements_;
+    }
+
+    virtual std::string getType() const override {
+        // Return the type of the last expression in the block
+        if (!statements_.empty()) {
+            if (auto* exprStmt = dynamic_cast<ExpressionStatement*>(statements_.back().get())) {
+                return exprStmt->getExpression()->getType();
+            }
+        }
+        return "void";
+    }
+
+    virtual void print(int indent = 0) const override {
+        std::string indentation(indent, ' ');
+        std::cout << indentation << "ExpressionBlock {\n";
+        for (const auto& stmt : statements_) {
+            stmt->print(indent + 2);
+        }
+        std::cout << indentation << "}\n";
+    }
+
+    virtual ExprPtr clone() const override {
+        std::vector<std::unique_ptr<Statement>> clonedStmts;
+        for (const auto& stmt : statements_) {
+            clonedStmts.push_back(std::unique_ptr<Statement>(stmt->clone()));
+        }
+        return std::make_unique<ExpressionBlock>(std::move(clonedStmts));
+    }
+
+private:
+    std::vector<std::unique_ptr<Statement>> statements_;
+};

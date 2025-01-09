@@ -17,33 +17,23 @@
 void yyerror(const char* str);
 ASTNode* root = nullptr;
 
-// Helper function to convert vector<Statement*> to BlockStatement
-Statement* createBlock(std::vector<Statement*>* statements) {
-    std::vector<std::unique_ptr<Statement>> smartPtrs;
-    for (auto* stmt : *statements) {
-        smartPtrs.push_back(std::unique_ptr<Statement>(stmt));
-    }
-    return new BlockStatement(std::move(smartPtrs));
-}
-
-// Helper function to convert unique_ptr vector to shared_ptr vector
-std::vector<std::unique_ptr<Statement>> convertStatements(const std::vector<std::unique_ptr<Statement>>& statements) {
-    std::vector<std::unique_ptr<Statement>> result;
-    for (const auto& stmt : statements) {
-        result.push_back(std::unique_ptr<Statement>(stmt->clone()));
-    }
-    return result;
-}
-
 void cleanup_ast() {
     if (root) {
         delete root;
         root = nullptr;
     }
 }
+
+ASTNode* createBlock(std::vector<Statement*>* statements) {
+    auto stmts = std::vector<std::unique_ptr<Statement>>();
+    for (auto* stmt : *statements) {
+        stmts.push_back(std::unique_ptr<Statement>(stmt));
+    }
+    return new BlockStatement(std::move(stmts));
+}
 %}
 
-/* Declare tokens from the lexer */
+/* Declare tokens */
 %token IDENTIFIER PRINTVAR PRINTSTRING DEC_LITERAL
 %token TRUE FALSE FN LPAREN RPAREN ARROW LBRACE RBRACE
 %token SEMICOLON COLON LET EQ PLUS MINUS STAR SLASH
@@ -54,10 +44,8 @@ void cleanup_ast() {
 %token I32_TYPE I64_TYPE U32_TYPE U64_TYPE BOOL_TYPE
 %token MAIN
 
-/* Operator precedence and associativity (from lowest to highest) */
+/* Operator precedence and associativity */
 %right EQ PLUSEQ MINUSEQ
-%nonassoc LOWER_THAN_ELSE
-%nonassoc ELSE
 %left OROR
 %left ANDAND
 %left EQEQ NE
@@ -65,9 +53,8 @@ void cleanup_ast() {
 %left PLUS MINUS
 %left STAR SLASH
 %left AMPERSAND
-%right UNARY      // Unary operators (if any)
-
-%defines
+%nonassoc LOWER_THAN_ELSE
+%nonassoc ELSE
 
 %union {
     std::string* str;
@@ -77,31 +64,18 @@ void cleanup_ast() {
     Statement* stmt;
     std::vector<Statement*>* stmt_list;
     std::vector<std::pair<std::string, std::string>>* param_list;
-    std::string* op;
-    ASTNode* node;
     std::vector<ExprPtr>* expr_list;
-};
+}
 
-%type <expr> expression function_call if_expression
-%type <stmt> statement let_statement function_definition if_statement
-%type <stmt> expression_statement print_statement while_statement return_statement block
+%type <expr> expression function_call if_construct
+%type <stmt> statement let_statement function_definition
+%type <stmt> expression_statement print_statement while_statement return_statement block value_block
 %type <stmt_list> statement_list
-%type <str> IDENTIFIER type_specifier STRING_LITERAL
+%type <str> IDENTIFIER type_specifier STRING_LITERAL binary_op
 %type <num> DEC_LITERAL
 %type <boolean> TRUE FALSE
 %type <param_list> parameter_list typed_parameter_list untyped_parameter_list
 %type <expr_list> expression_list
-%type <str> binary_op
-
-%destructor { delete $$; } IDENTIFIER STRING_LITERAL type_specifier
-%destructor { delete $$; } <expr>
-%destructor { delete $$; } <stmt>
-%destructor { 
-    for (auto* stmt : *$$) delete stmt;
-    delete $$;
-} <stmt_list>
-%destructor { delete $$; } <param_list>
-%destructor { delete $$; } <expr_list>
 
 %%
 
@@ -126,10 +100,8 @@ statement_list
     ;
 
 statement
-    : if_statement
-        { $$ = $1; }
-    | expression_statement
-        { $$ = $1; }
+    : if_construct
+        { $$ = new ExpressionStatement(ExprPtr($1)); }
     | block
         { $$ = $1; }
     | let_statement
@@ -142,6 +114,10 @@ statement
         { $$ = $1; }
     | return_statement
         { $$ = $1; }
+    | expression SEMICOLON
+        { $$ = new ExpressionStatement(ExprPtr($1)); }
+    | expression
+        { $$ = new ExpressionStatement(ExprPtr($1)); }
     ;
 
 let_statement
@@ -297,13 +273,22 @@ type_specifier
 
 block
     : LBRACE statement_list RBRACE
-        {
+        { 
             auto stmts = std::vector<std::unique_ptr<Statement>>();
             for (auto* stmt : *$2) {
                 stmts.push_back(std::unique_ptr<Statement>(stmt));
             }
             $$ = new BlockStatement(std::move(stmts));
             delete $2;
+        }
+    ;
+
+value_block
+    : LBRACE expression RBRACE      // Expression-only block
+        {
+            auto stmts = std::vector<std::unique_ptr<Statement>>();
+            stmts.push_back(std::make_unique<ExpressionStatement>(ExprPtr($2)));
+            $$ = new BlockStatement(std::move(stmts));
         }
     ;
 
@@ -330,11 +315,23 @@ print_statement
         }
     ;
 
-if_statement
+if_construct
     : IF expression block %prec LOWER_THAN_ELSE
-        { $$ = new IfStatement(ExprPtr($2), StmtPtr($3), nullptr); }
+        { 
+            $$ = new IfExpression(ExprPtr($2), StmtPtr($3), nullptr); 
+        }
     | IF expression block ELSE block
-        { $$ = new IfStatement(ExprPtr($2), StmtPtr($3), StmtPtr($5)); }
+        { 
+            $$ = new IfExpression(ExprPtr($2), StmtPtr($3), StmtPtr($5)); 
+        }
+    | IF expression value_block %prec LOWER_THAN_ELSE
+        { 
+            $$ = new IfExpression(ExprPtr($2), StmtPtr($3), nullptr); 
+        }
+    | IF expression value_block ELSE value_block
+        { 
+            $$ = new IfExpression(ExprPtr($2), StmtPtr($3), StmtPtr($5)); 
+        }
     ;
 
 while_statement
@@ -349,13 +346,16 @@ return_statement
         { $$ = new ReturnStatement(nullptr); }
     ;
 
-expression_statement
-    : expression SEMICOLON    
-        { $$ = new ExpressionStatement(ExprPtr($1)); }
-    ;
-
 expression
-    : IDENTIFIER
+    : if_construct
+        { $$ = $1; }
+    | value_block
+        { 
+            auto stmts = std::vector<std::unique_ptr<Statement>>();
+            stmts.push_back(std::unique_ptr<Statement>($1));
+            $$ = new ExpressionBlock(std::move(stmts));
+        }
+    | IDENTIFIER
         { $$ = new Variable(*$1); delete $1; }
     | DEC_LITERAL
         { $$ = new IntegerLiteral($1); }
@@ -363,15 +363,17 @@ expression
         { $$ = new BooleanLiteral(true); }
     | FALSE
         { $$ = new BooleanLiteral(false); }
-    | STRING_LITERAL
-        { $$ = new StringLiteral(*$1); delete $1; }
     | LPAREN expression RPAREN
         { $$ = $2; }
+    | IDENTIFIER EQ expression
+        { $$ = new AssignmentExpression(ExprPtr(new Variable(*$1)), ExprPtr($3)); delete $1; }
+    | expression PLUSEQ expression
+        { $$ = new CompoundAssignmentExpression(ExprPtr($1), "+=", ExprPtr($3)); }
+    | expression MINUSEQ expression
+        { $$ = new CompoundAssignmentExpression(ExprPtr($1), "-=", ExprPtr($3)); }
     | expression binary_op expression %prec PLUS
         { $$ = new BinaryOperation(ExprPtr($1), *$2, ExprPtr($3)); delete $2; }
     | function_call
-        { $$ = $1; }
-    | if_expression
         { $$ = $1; }
     ;
 
@@ -389,13 +391,6 @@ binary_op
     | EQEQ      { $$ = new std::string("=="); }
     | NE        { $$ = new std::string("!="); }
     | AMPERSAND { $$ = new std::string("&"); }
-    ;
-
-if_expression
-    : IF expression block %prec LOWER_THAN_ELSE
-        { $$ = new IfExpression(ExprPtr($2), StmtPtr($3), nullptr); }
-    | IF expression block ELSE block
-        { $$ = new IfExpression(ExprPtr($2), StmtPtr($3), StmtPtr($5)); }
     ;
 
 function_call
