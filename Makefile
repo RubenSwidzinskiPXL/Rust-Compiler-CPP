@@ -30,7 +30,6 @@ CORE_SOURCES = \
 	compiler_utils.cpp \
 	ast.cpp \
 	type_checker.cpp \
-	optimizer.cpp \
 	interpreter.cpp
 
 # Generated parser/lexer files
@@ -51,6 +50,7 @@ FLEX = flex
 FLEX_INPUT = $(LEX_DIR)/lexfile.lex
 
 BISON = bison
+BISON_FLAGS = -d -v --report=all -Wcounterexamples
 BISON_INPUT = yaccfile.grm
 
 # ===================================
@@ -76,7 +76,7 @@ $(BUILD_DIR)/lex.yy.cpp: $(FLEX_INPUT) $(BUILD_DIR)/yaccfile.tab.hpp
 # Generate parser
 $(BUILD_DIR)/yaccfile.tab.cpp $(BUILD_DIR)/yaccfile.tab.hpp: $(BISON_INPUT)
 	@echo "Generating parser..."
-	@$(BISON) -d -v -o $(BUILD_DIR)/yaccfile.tab.cpp $<
+	@$(BISON) $(BISON_FLAGS) -o $(BUILD_DIR)/yaccfile.tab.cpp $<
 
 # Compile core source files
 $(BUILD_DIR)/%.o: %.cpp $(BUILD_DIR)/yaccfile.tab.hpp

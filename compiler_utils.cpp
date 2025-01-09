@@ -1,6 +1,5 @@
 #include <string>
 #include <map>
-#include "optimizer.h"
 #include "type_checker.h"
 #include "ast.h"
 #include <iostream>
@@ -120,7 +119,7 @@ struct OpExp : public Exp_
     Binop oper;
     Exp left;
     Exp right;
-    
+
     int maxargs() override { return std::max(left->maxargs(), right->maxargs()); }
     OpExp(Exp l, Binop op, Exp r);
     IntAndTable interp(Table *t) override
@@ -197,48 +196,19 @@ EseqExp::EseqExp(Stm s, Exp e) : stm(s), exp(e) {}
 PairExpList::PairExpList(Exp h, ExpList t) : head(h), tail(t) {}
 LastExpList::LastExpList(Exp l) : last(l) {}
 
-void compile(const Statement* stmt) {
+void compile(const Statement *stmt)
+{
     // Eerst type checking
     TypeChecker checker;
-    try {
+    try
+    {
         checker.check(stmt);
-    } catch (const std::runtime_error& e) {
+    }
+    catch (const std::runtime_error &e)
+    {
         std::cerr << "Type error: " << e.what() << std::endl;
         return;
     }
-    
-    // Dan optimalisatie
-    Optimizer optimizer;
-    if (auto let = dynamic_cast<const LetStatement*>(stmt)) {
-        ExprPtr optimized = optimizer.optimizeExpression(let->getInitializer());
-        // Gebruik de geoptimaliseerde expressie voor code generatie
-    }
-    
+
     // Code generatie zou hier komen
 }
-
-
-// Perhaps this is ever needed again for testing
-// int main()
-// { // a:=5+3; b:=(print(a, a-1), 10*a); print(b)
-//     Stm prog =
-//         new CompoundStm(
-//             new AssignStm(
-//                 "a",
-//                 new OpExp(new NumExp(5), Plus, new NumExp(3))),
-//             new CompoundStm(
-//                 new AssignStm(
-//                     "b",
-//                     new EseqExp(
-//                         new PrintStm(
-//                             new PairExpList(
-//                                 new IdExp("a"),
-//                                 new LastExpList(
-//                                     new OpExp(new IdExp("a"), Minus, new NumExp(1))))),
-//                         new OpExp(new NumExp(10), Times, new IdExp("a")))),
-//                 new PrintStm(new LastExpList(new IdExp("b")))));
-//     std::cout << "MaxArgs: " << (prog->maxargs()) << "\n";
-//     prog->interp(new Table());
-    
-//     return 0;
-// }

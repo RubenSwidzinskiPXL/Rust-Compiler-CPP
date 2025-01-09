@@ -9,16 +9,17 @@ private:
     struct Value {
         enum class Type { Int, Bool };
         Type type;
+        bool is_mutable;
         union {
             int int_val;
             bool bool_val;
         };
         
-        Value() : type(Type::Int), int_val(0) {}
-        Value(int v) : type(Type::Int), int_val(v) {}
-        Value(bool v) : type(Type::Bool), bool_val(v) {}
+        Value() : type(Type::Int), is_mutable(false), int_val(0) {}
+        Value(int v, bool mut = false) : type(Type::Int), is_mutable(mut), int_val(v) {}
+        Value(bool v, bool mut = false) : type(Type::Bool), is_mutable(mut), bool_val(v) {}
         
-        Value(const Value& other) : type(other.type) {
+        Value(const Value& other) : type(other.type), is_mutable(other.is_mutable) {
             if (type == Type::Int) {
                 int_val = other.int_val;
             } else {
@@ -28,6 +29,7 @@ private:
         
         Value& operator=(const Value& other) {
             type = other.type;
+            is_mutable = other.is_mutable;
             if (type == Type::Int) {
                 int_val = other.int_val;
             } else {
@@ -66,4 +68,5 @@ private:
     void executeFunctionCall(const std::string& name, const std::vector<Value>& args);
     Value getValue(const std::string& name);
     void setValue(const std::string& name, const Value& value);
+    Value evaluateInitializer(const Expression* init);
 };

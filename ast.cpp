@@ -61,35 +61,53 @@ ExprPtr BinaryOperation::clone() const {
     );
 }
 void BinaryOperation::print(int indent) const {
-    printIndent(indent);
-    std::cout << "BinaryOp: " << op << std::endl;
     left->print(indent + 1);
     right->print(indent + 1);
 }
 
 // LetStatement implementations
-LetStatement::LetStatement(const std::string& n, bool mut, ExprPtr init)
-    : name(n), is_mutable(mut), initializer(std::move(init)) {}
-const std::string& LetStatement::getName() const { return name; }
-bool LetStatement::isMutable() const { return is_mutable; }
-const Expression* LetStatement::getInitializer() const { return initializer.get(); }
+const std::string& LetStatement::getName() const { 
+    return name; 
+}
+
+bool LetStatement::isMutable() const { 
+    return is_mutable; 
+}
+
+const Expression* LetStatement::getInitializer() const { 
+    return initializer.get(); 
+}
+
+const Expression* LetStatement::getTypeSpecifier() const { 
+    return type_specifier.get(); 
+}
+
 void LetStatement::print(int indent) const {
     printIndent(indent);
-    std::cout << "Let " << (is_mutable ? "mut " : "") << name << std::endl;
-    initializer->print(indent + 1);
+    std::cout << "Let " << (is_mutable ? "mut " : "") << name;
+    if (type_specifier) {
+        std::cout << " : ";
+        type_specifier->print(0);
+    }
+    if (initializer) {
+        std::cout << " = ";
+        initializer->print(0);
+    }
+    std::cout << std::endl;
 }
 
 Statement* LetStatement::clone() const {
     return new LetStatement(
         name,
         is_mutable,
-        ExprPtr(initializer->clone())
+        type_specifier ? type_specifier->clone() : nullptr,
+        initializer ? initializer->clone() : nullptr
     );
 }
 
 // FunctionDefinition implementations
 FunctionDefinition::FunctionDefinition(const std::string& n,
-                                     const std::vector<std::string>& params,
+                                     const std::vector<std::pair<std::string, std::string>>& params,
                                      const std::string& ret_type,
                                      std::vector<std::unique_ptr<Statement>> b)
     : name(n), parameters(params), return_type(ret_type), body(std::move(b)) {}
@@ -103,17 +121,18 @@ Statement* FunctionDefinition::clone() const {
 }
 
 const std::string& FunctionDefinition::getName() const { return name; }
-const std::vector<std::string>& FunctionDefinition::getParameters() const { return parameters; }
+const std::vector<std::pair<std::string, std::string>>& FunctionDefinition::getParameters() const { return parameters; }
 const std::string& FunctionDefinition::getReturnType() const { return return_type; }
 const std::vector<std::unique_ptr<Statement>>& FunctionDefinition::getBody() const { return body; }
 
 void FunctionDefinition::print(int indent) const {
     printIndent(indent);
-    std::cout << "Function: " << name << " -> " << return_type << std::endl;
-    for (const auto& param : parameters) {
-        printIndent(indent + 1);
-        std::cout << "Param: " << param << std::endl;
+    std::cout << "Function: " << name << "(";
+    for (size_t i = 0; i < parameters.size(); ++i) {
+        if (i > 0) std::cout << ", ";
+        std::cout << parameters[i].first << ": " << parameters[i].second;
     }
+    std::cout << ") -> " << return_type << std::endl;
     for (const auto& stmt : body) {
         if (stmt) {
             stmt->print(indent + 1);
@@ -167,7 +186,7 @@ Statement* IfStatement::clone() const {
 }
 
 // BlockStatement implementations
-BlockStatement::BlockStatement(std::vector<std::unique_ptr<Statement>> stmts)
+BlockStatement::BlockStatement(std::vector<std::unique_ptr<Statement>>&& stmts)
     : statements(std::move(stmts)) {}
 
 Statement* BlockStatement::clone() const {

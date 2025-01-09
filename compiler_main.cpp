@@ -5,7 +5,6 @@
 #include "ast.h"
 #include "lexer.h"
 #include "type_checker.h"
-#include "optimizer.h"
 #include "yaccfile.tab.hpp"
 #include "interpreter.h"
 
