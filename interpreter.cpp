@@ -98,6 +98,7 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
     if (auto var = dynamic_cast<const Variable*>(expr)) {
         return getValue(var->getName());
     }
+
     // Assignment expressies afhandelen 
     if (auto assign = dynamic_cast<const AssignmentExpression*>(expr)) {
         if (auto var = dynamic_cast<const Variable*>(assign->getTarget())) {
@@ -159,7 +160,7 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
         if (op == "||") return Value(left.bool_val || right.bool_val);
     }
 
-    
+    // Compound assignment expressies afhandelen
     if (auto compound = dynamic_cast<const CompoundAssignmentExpression*>(expr)) {
         if (auto var = dynamic_cast<const Variable*>(compound->getTarget())) {
             Value current = getValue(var->getName());
@@ -184,6 +185,8 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
         throw std::runtime_error("Invalid compound assignment target");
     }
     
+
+    // FunctionCall expressies afhandelen
     if (auto funcCall = dynamic_cast<const FunctionCall*>(expr)) {
         std::vector<Value> args;
         for (const auto& arg : funcCall->getArguments()) {
@@ -258,6 +261,7 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
     throw std::runtime_error("Unknown expression type in interpreter");
 }
 
+// Statements uitvoeren
 void Interpreter::executeStatement(const Statement* stmt) {
     if (!stmt) return;
 
@@ -268,17 +272,17 @@ void Interpreter::executeStatement(const Statement* stmt) {
                 break;
             }
             
-            // Create new stack frame for loop body
+            // Stackframe maken voor de loop body
             StackFrame* old_frame = current_frame;
             current_frame = new StackFrame(old_frame);
             
             executeStatement(while_stmt->getBody());
             
-            // Clean up frame
             delete current_frame;
             current_frame = old_frame;
         }
     }
+    // Let statements afhandelen
     else if (auto let = dynamic_cast<const LetStatement*>(stmt)) {
         const Expression* init = let->getInitializer();
         Value val;
@@ -286,16 +290,17 @@ void Interpreter::executeStatement(const Statement* stmt) {
             val = evaluateExpression(init);
             val.is_mutable = let->isMutable();
         } else {
-            val = Value(0);  // Default initialization
+            val = Value(0);  // Default
         }
         current_frame->variables[let->getName()] = val;
     }
+    // Print statements afhandelen
     else if (auto print = dynamic_cast<const PrintStatement*>(stmt)) {
         if (auto var = dynamic_cast<const Variable*>(print->getExpression())) {
             std::string varName = var->getName();
-            // Remove braces if present
-            if (varName.front() == '{' && varName.back() == '}') {
-                varName = varName.substr(1, varName.length() - 2);
+            
+            if (varName.front() == '{' && varName.back() == '}') { 
+                varName = varName.substr(1, varName.length() - 2); // Remove braces if present
             }
             
             Value val = getValue(varName);
@@ -307,12 +312,12 @@ void Interpreter::executeStatement(const Statement* stmt) {
             }
         } else if (auto strLit = dynamic_cast<const StringLiteral*>(print->getExpression())) {
             std::string content = strLit->getValue();
-            // Remove quotes if present
+            
             if (content.front() == '"' && content.back() == '"') {
-                content = content.substr(1, content.length() - 2);
+                content = content.substr(1, content.length() - 2); // Remove quotes if present
             }
             
-            // Check if this is a variable interpolation string
+            // Controleren of dit een variabele interpolatie string is
             if (content.front() == '{' && content.back() == '}') {
                 std::string varName = content.substr(1, content.length() - 2);
                 Value val = getValue(varName);
@@ -325,7 +330,7 @@ void Interpreter::executeStatement(const Statement* stmt) {
                 std::cout << content << std::endl;
             }
         } else {
-            // Handle other expression types
+            // Andere expressietypes afhandelen
             Value val = evaluateExpression(print->getExpression());
             if (val.type == Value::Type::Int) {
                 std::cout << val.int_val << std::endl;
@@ -334,6 +339,7 @@ void Interpreter::executeStatement(const Statement* stmt) {
             }
         }
     }
+    // Block statements afhandelen
     else if (auto block = dynamic_cast<const BlockStatement*>(stmt)) {
         StackFrame* old_frame = current_frame;
         current_frame = new StackFrame(old_frame);
@@ -345,6 +351,7 @@ void Interpreter::executeStatement(const Statement* stmt) {
         delete current_frame;
         current_frame = old_frame;
     }
+    // Expression statements afhandelen
     else if (auto expr_stmt = dynamic_cast<const ExpressionStatement*>(stmt)) {
         try {
             evaluateExpression(expr_stmt->getExpression());
@@ -355,7 +362,7 @@ void Interpreter::executeStatement(const Statement* stmt) {
     }
 }
 
-Interpreter::Value Interpreter::getValue(const std::string& name) {
+Interpreter::Value Interpreter::getValue(const std::string& name) { 
     StackFrame* frame = current_frame;
     while (frame) {
         auto it = frame->variables.find(name);
@@ -380,6 +387,7 @@ void Interpreter::setValue(const std::string& name, const Value& value) {
     throw std::runtime_error("Variable not found: " + name);
 }
 
+// Functie calls uitvoeren
 void Interpreter::executeFunctionCall(const std::string& name, const std::vector<Value>& args) {
     auto func_it = functions.find(name);
     if (func_it == functions.end()) {
@@ -391,11 +399,11 @@ void Interpreter::executeFunctionCall(const std::string& name, const std::vector
         throw std::runtime_error("Wrong number of arguments for function: " + name);
     }
     
-    // Create new stack frame for function call
+    // Stackframe maken voor de functie
     StackFrame* old_frame = current_frame;
     current_frame = new StackFrame(nullptr); // Functions don't need access to outer scope
     
-    // Set up parameters
+    // Parameters instellen
     auto param_it = func->getParameters().begin();
     auto arg_it = args.begin();
     while (param_it != func->getParameters().end() && arg_it != args.end()) {
@@ -404,24 +412,11 @@ void Interpreter::executeFunctionCall(const std::string& name, const std::vector
         ++arg_it;
     }
     
-    // Execute function body
+    // Functie body uitvoeren
     for (const auto& stmt : func->getBody()) {
         executeStatement(stmt.get());
     }
     
-    // Clean up
     delete current_frame;
     current_frame = old_frame;
 }
-
-// Interpreter::Value Interpreter::evaluateInitializer(const Expression* init) {
-//     if (!init) return Interpreter::Value(0);
-    
-//     if (auto intLit = dynamic_cast<const IntegerLiteral*>(init)) {
-//         return Interpreter::Value(intLit->getValue());
-//     }
-//     if (auto binop = dynamic_cast<const BinaryOperation*>(init)) {
-//         return evaluateExpression(binop);
-//     }
-//     return evaluateExpression(init);
-// }

@@ -336,6 +336,12 @@ block_expression
             $$ = new ExpressionBlock(std::move(stmts));
             delete $2;
         }
+    | LBRACE expression RBRACE
+        {
+            auto stmts = std::vector<std::unique_ptr<Statement>>();
+            stmts.push_back(std::make_unique<ExpressionStatement>(ExprPtr($2)));
+            $$ = new ExpressionBlock(std::move(stmts));
+        }
     ;
 
 print_statement

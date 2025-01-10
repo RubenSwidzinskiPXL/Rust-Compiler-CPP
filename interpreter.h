@@ -34,6 +34,10 @@ private:
         explicit StackFrame(StackFrame* p = nullptr);
     };
 
+    /* Scope Management:
+    1. Elke block krijgt eigen StackFrame
+    2. Variables worden opgezocht in chain van frames*/
+
     StackFrame* current_frame; // Huidige scope
     std::map<std::string, const FunctionDefinition*> functions;
 
