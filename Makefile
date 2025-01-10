@@ -109,6 +109,22 @@ debug: all
 # Full rebuild
 rebuild: clean all
 
+# ===================================
+# Testing
+# ===================================
+.PHONY: test test_files
+
+# Run all test files
+test: debug test_files
+
+test_files:
+	@echo "Running test files..."
+	@for file in inputFiles/testfiles/*.rs; do \
+		echo "\nTesting $$file:"; \
+		$(COMPILER) --interpret "$$file" || echo "Test $$file failed"; \
+		echo "====================================================\n"; \
+	done
+
 
 
 

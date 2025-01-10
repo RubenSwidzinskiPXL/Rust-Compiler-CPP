@@ -42,9 +42,6 @@ void assign_string(const char* text) {
 }
 
 "i32"       { update_pos(); return I32_TYPE; }
-"i64"       { update_pos(); return I64_TYPE; }
-"u32"       { update_pos(); return U32_TYPE; }
-"u64"       { update_pos(); return U64_TYPE; }
 "bool"      { update_pos(); return BOOL_TYPE; }
 
 "true"      { update_pos(); return TRUE; }

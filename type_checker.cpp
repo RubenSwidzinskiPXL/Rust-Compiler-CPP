@@ -10,6 +10,17 @@ void TypeChecker::check(const Statement* stmt) {
         throw std::runtime_error("Null statement in type checker");
     }
     
+    // Add while statement handling
+    if (auto while_stmt = dynamic_cast<const WhileStatement*>(stmt)) {
+        std::string condType = checkExpression(while_stmt->getCondition());
+        if (condType != "bool") {
+            throw std::runtime_error("While condition must be boolean");
+        }
+        check(while_stmt->getBody());
+    } else if (auto let = dynamic_cast<const LetStatement*>(stmt)) {
+        checkLet(let);
+    }
+    
     // First pass: register all functions
     registerFunctions(stmt);
     
@@ -72,13 +83,46 @@ void TypeChecker::checkLet(const LetStatement* let) {
         }
     }
     
-    // Simply overwrite the entry in the symbol table - this allows shadowing
-    symbolTable[let->getName()] = Symbol{type, let->isMutable(), is_initialized};
+    // Allow initialization even for immutable variables
+    bool is_mutable = let->isMutable();
+    symbolTable[let->getName()] = Symbol{type, is_mutable, false};  // Start as uninitialized
+    
+    // If there's an initializer, mark as initialized after checking
+    if (is_initialized) {
+        symbolTable[let->getName()].is_initialized = true;
+    }
 }
 
 std::string TypeChecker::checkExpression(const Expression* expr) {
     if (!expr) {
         throw std::runtime_error("Null expression in type checker");
+    }
+
+    // Add block expression handling
+    if (auto block = dynamic_cast<const ExpressionBlock*>(expr)) {
+        // Create new scope for block
+        std::map<std::string, Symbol> oldSymbolTable = symbolTable;
+        
+        // Check all statements in the block
+        for (const auto& stmt : block->getStatements()) {
+            if (stmt) {
+                check(stmt.get());
+            }
+        }
+        
+        // Get type of the last expression in the block
+        std::string blockType;
+        if (!block->getStatements().empty()) {
+            const auto& lastStmt = block->getStatements().back();
+            if (auto exprStmt = dynamic_cast<const ExpressionStatement*>(lastStmt.get())) {
+                blockType = checkExpression(exprStmt->getExpression());
+            }
+        }
+        
+        // Restore old symbol table
+        symbolTable = oldSymbolTable;
+        
+        return blockType;
     }
 
     // Add function call handling
@@ -112,6 +156,7 @@ std::string TypeChecker::checkExpression(const Expression* expr) {
                 throw std::runtime_error("Use of undeclared variable '" + var->getName() + "'");
             }
             
+            // Allow assignment if variable is mutable OR if it's not yet initialized
             if (it->second.is_initialized && !it->second.is_mutable) {
                 throw std::runtime_error("Cannot assign to immutable variable '" + var->getName() + "'");
             }
@@ -152,6 +197,9 @@ std::string TypeChecker::checkExpression(const Expression* expr) {
             op == "<=" || op == ">=") {
             if (left_type != right_type) {
                 throw std::runtime_error("Type mismatch in comparison");
+            }
+            if (left_type != "i32" && left_type != "bool") {
+                throw std::runtime_error("Comparison operators require numeric or boolean operands");
             }
             return "bool";
         }
@@ -316,11 +364,53 @@ void TypeChecker::checkAssignment(const std::string& varName, const Expression* 
     if (it == symbolTable.end()) {
         throw std::runtime_error("Variable '" + varName + "' not declared");
     }
-    if (!it->second.is_mutable) {
+    
+    // Allow assignment if variable is mutable OR if it's not yet initialized
+    if (it->second.is_initialized && !it->second.is_mutable) {
         throw std::runtime_error("Cannot assign to immutable variable '" + varName + "'");
     }
+    
     std::string valueType = checkExpression(value);
     if (valueType != it->second.type) {
         throw std::runtime_error("Type mismatch in assignment to '" + varName + "'");
     }
+    
+    // Mark as initialized after successful type check
+    it->second.is_initialized = true;
+}
+
+
+void TypeChecker::checkTypeAlias(const TypeAliasStatement* alias) {
+    if (!alias) return;
+    typeAliases[alias->getName()] = alias->getUnderlyingType();
+}
+
+std::string TypeChecker::checkBinaryOperation(const BinaryOperation* op) {
+    std::string left_type = checkExpression(op->getLeft());
+    std::string right_type = checkExpression(op->getRight());
+    std::string op_type = op->getOperator();
+
+    if (op_type == "==" || op_type == "!=" || op_type == "<" || op_type == ">" || 
+        op_type == "<=" || op_type == ">=") {
+        if (left_type != right_type) {
+            throw std::runtime_error("Type mismatch in comparison");
+        }
+        if (left_type != "i32" && left_type != "bool") {
+            throw std::runtime_error("Comparison operators require numeric or boolean operands");
+        }
+        return "bool";
+    }
+
+    if (op_type == "&&" || op_type == "||") {
+        if (left_type != "bool" || right_type != "bool") {
+            throw std::runtime_error("Logical operators require boolean operands");
+        }
+        return "bool";
+    }
+
+    // For arithmetic operators
+    if (left_type != "i32" || right_type != "i32") {
+        throw std::runtime_error("Arithmetic operators require numeric operands");
+    }
+    return "i32";
 }

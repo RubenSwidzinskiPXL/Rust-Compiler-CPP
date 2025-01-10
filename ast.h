@@ -9,6 +9,7 @@ class Expression;
 class Statement;
 typedef std::shared_ptr<Expression> ExprPtr;
 typedef std::shared_ptr<Statement> StmtPtr;
+class TypeAliasStatement;
 
 // Base class voor alle AST nodes
 class ASTNode {
@@ -393,4 +394,40 @@ public:
 
 private:
     std::vector<std::unique_ptr<Statement>> statements_;
+};
+
+class TypeAliasStatement : public Statement {
+private:
+    std::string name;
+    std::string underlyingType;
+
+public:
+    TypeAliasStatement(const std::string& name, const std::string& type)
+        : name(name), underlyingType(type) {}
+    
+    const std::string& getName() const { return name; }
+    const std::string& getUnderlyingType() const { return underlyingType; }
+    
+    virtual Statement* clone() const override {
+        return new TypeAliasStatement(name, underlyingType);
+    }
+    
+    void print(int indent = 0) const override {
+        printIndent(indent);
+        std::cout << "TypeAlias: " << name << " = " << underlyingType << std::endl;
+    }
+};
+
+class UnaryOperation : public Expression {
+private:
+    std::string op;
+    ExprPtr operand;
+
+public:
+    UnaryOperation(std::string o, ExprPtr expr);
+    std::string getType() const override;
+    const Expression* getOperand() const;
+    const std::string& getOperator() const;
+    ExprPtr clone() const override;
+    void print(int indent) const override;
 };

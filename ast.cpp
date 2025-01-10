@@ -277,3 +277,34 @@ void AssignmentExpression::print(int indent) const {
     std::cout << "RHS:" << std::endl;
     rhs->print(indent + 2);
 }
+
+// UnaryOperation implementations
+UnaryOperation::UnaryOperation(std::string o, ExprPtr expr)
+    : op(std::move(o)), operand(std::move(expr)) {}
+
+std::string UnaryOperation::getType() const {
+    if (op == "-") return "int";
+    if (op == "!") return "bool";
+    return "unknown";
+}
+
+const Expression* UnaryOperation::getOperand() const { 
+    return operand.get(); 
+}
+
+const std::string& UnaryOperation::getOperator() const { 
+    return op; 
+}
+
+ExprPtr UnaryOperation::clone() const {
+    return std::make_shared<UnaryOperation>(
+        op,
+        operand->clone()
+    );
+}
+
+void UnaryOperation::print(int indent) const {
+    printIndent(indent);
+    std::cout << "UnaryOperation: " << op << std::endl;
+    operand->print(indent + 1);
+}

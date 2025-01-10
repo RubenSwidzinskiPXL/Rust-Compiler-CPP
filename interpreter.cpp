@@ -26,6 +26,29 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
         throw std::runtime_error("Null expression in interpreter");
     }
 
+    // Add block expression handling
+    if (auto block = dynamic_cast<const ExpressionBlock*>(expr)) {
+        // Create new stack frame for block
+        StackFrame* old_frame = current_frame;
+        current_frame = new StackFrame(old_frame);
+        
+        Value result;
+        // Execute all statements
+        for (const auto& stmt : block->getStatements()) {
+            if (auto exprStmt = dynamic_cast<const ExpressionStatement*>(stmt.get())) {
+                result = evaluateExpression(exprStmt->getExpression());
+            } else {
+                executeStatement(stmt.get());
+            }
+        }
+        
+        // Clean up frame
+        delete current_frame;
+        current_frame = old_frame;
+        
+        return result;
+    }
+
     if (auto intLit = dynamic_cast<const IntegerLiteral*>(expr)) {
         return Value(intLit->getValue());
     }
@@ -227,7 +250,29 @@ Interpreter::Value Interpreter::evaluateExpression(const Expression* expr) {
 void Interpreter::executeStatement(const Statement* stmt) {
     if (!stmt) return;
 
-    if (auto let = dynamic_cast<const LetStatement*>(stmt)) {
+    if (auto while_stmt = dynamic_cast<const WhileStatement*>(stmt)) {
+        while (true) {
+            Value condValue = evaluateExpression(while_stmt->getCondition());
+            if (condValue.type != Value::Type::Bool) {
+                throw std::runtime_error("While condition must evaluate to a boolean");
+            }
+            
+            if (!condValue.bool_val) {
+                break;
+            }
+            
+            // Create new stack frame for loop body
+            StackFrame* old_frame = current_frame;
+            current_frame = new StackFrame(old_frame);
+            
+            executeStatement(while_stmt->getBody());
+            
+            // Clean up frame
+            delete current_frame;
+            current_frame = old_frame;
+        }
+    }
+    else if (auto let = dynamic_cast<const LetStatement*>(stmt)) {
         const Expression* init = let->getInitializer();
         Value val;
         if (init) {
