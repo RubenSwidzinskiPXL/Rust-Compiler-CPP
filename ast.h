@@ -24,8 +24,8 @@ protected:
 class Expression : public ASTNode {
 public:
     virtual ~Expression() = default;
-    virtual std::string getType() const = 0;
-    virtual ExprPtr clone() const = 0;
+    virtual std::string getType() const = 0; // i32 of bool bij ons
+    virtual ExprPtr clone() const = 0; // Maak kopie van de expressie
     virtual void print(int indent = 0) const = 0;
 };
 
@@ -210,7 +210,7 @@ public:
 
 class AssignmentExpression : public Expression {
 public:
-    AssignmentExpression(ExprPtr l, ExprPtr r);
+    AssignmentExpression(ExprPtr l, ExprPtr r); // Constructor met links en rechts van =
     ~AssignmentExpression() override = default;
     std::string getType() const override;
     ExprPtr clone() const override;
@@ -226,30 +226,20 @@ class TypeSpecifier : public Expression {
 private:
     std::string type_name;
 public:
-    explicit TypeSpecifier(const std::string& name) : type_name(name) {}
-    std::string getType() const override { return type_name; }
-    ExprPtr clone() const override { 
-        return std::make_shared<TypeSpecifier>(type_name); 
-    }
-    void print(int indent) const override {
-        printIndent(indent);
-        std::cout << "Type: " << type_name << std::endl;
-    }
+    explicit TypeSpecifier(const std::string& name);
+    std::string getType() const override;
+    ExprPtr clone() const override;
+    void print(int indent) const override;
 };
 
 class StringLiteral : public Expression {
     std::string value;
 public:
-    explicit StringLiteral(const std::string& v) : value(v) {}
-    const std::string& getValue() const { return value; }
-    std::string getType() const override { return "string"; }
-    ExprPtr clone() const override {
-        return std::make_shared<StringLiteral>(value);
-    }
-    void print(int indent) const override {
-        printIndent(indent);
-        std::cout << "StringLiteral: " << value << std::endl;
-    }
+    explicit StringLiteral(const std::string& v);
+    const std::string& getValue() const;
+    std::string getType() const override;
+    ExprPtr clone() const override;
+    void print(int indent) const override;
 };
 
 class IfExpression : public Expression {
@@ -258,34 +248,13 @@ class IfExpression : public Expression {
     StmtPtr else_block;
 
 public:
-    IfExpression(ExprPtr cond, StmtPtr then_b, StmtPtr else_b = nullptr)
-        : condition(std::move(cond)), then_block(std::move(then_b)), else_block(std::move(else_b)) {}
-    
-    const Expression* getCondition() const { return condition.get(); }
-    const Statement* getThenBlock() const { return then_block.get(); }
-    const Statement* getElseBlock() const { return else_block.get(); }
-    
-    std::string getType() const override { return "unknown"; }
-    
-    ExprPtr clone() const override {
-        return std::make_shared<IfExpression>(
-            condition->clone(),
-            StmtPtr(then_block->clone()),
-            else_block ? StmtPtr(else_block->clone()) : nullptr
-        );
-    }
-    
-    void print(int indent) const override {
-        printIndent(indent);
-        std::cout << "If Expression:" << std::endl;
-        condition->print(indent + 1);
-        then_block->print(indent + 1);
-        if (else_block) {
-            printIndent(indent);
-            std::cout << "Else:" << std::endl;
-            else_block->print(indent + 1);
-        }
-    }
+    IfExpression(ExprPtr cond, StmtPtr then_b, StmtPtr else_b = nullptr);
+    const Expression* getCondition() const;
+    const Statement* getThenBlock() const;
+    const Statement* getElseBlock() const;
+    std::string getType() const override;
+    ExprPtr clone() const override;
+    void print(int indent) const override;
 };
 
 class FunctionCall : public Expression {
@@ -294,59 +263,23 @@ private:
     std::vector<ExprPtr> arguments;
 
 public:
-    FunctionCall(const std::string& n, std::vector<ExprPtr> args)
-        : name(n), arguments(std::move(args)) {}
-
-    const std::string& getName() const { return name; }
-    const std::vector<ExprPtr>& getArguments() const { return arguments; }
-    
-    std::string getType() const override { return "unknown"; }
-    
-    ExprPtr clone() const override {
-        std::vector<ExprPtr> new_args;
-        for (const auto& arg : arguments) {
-            new_args.push_back(arg->clone());
-        }
-        return std::make_shared<FunctionCall>(name, std::move(new_args));
-    }
-    
-    void print(int indent) const override {
-        printIndent(indent);
-        std::cout << "Function Call: " << name << std::endl;
-        for (const auto& arg : arguments) {
-            arg->print(indent + 1);
-        }
-    }
+    FunctionCall(const std::string& n, std::vector<ExprPtr> args);
+    const std::string& getName() const;
+    const std::vector<ExprPtr>& getArguments() const;
+    std::string getType() const override;
+    ExprPtr clone() const override;
+    void print(int indent) const override;
 };
 
 class CompoundAssignmentExpression : public Expression {
 public:
-    CompoundAssignmentExpression(ExprPtr l, std::string op, ExprPtr r)
-        : lhs(std::move(l)), operator_type(std::move(op)), rhs(std::move(r)) {}
-    
-    std::string getType() const override { return lhs->getType(); }
-    ExprPtr clone() const override {
-        return std::make_shared<CompoundAssignmentExpression>(
-            lhs->clone(),
-            operator_type,
-            rhs->clone()
-        );
-    }
-    
-    const Expression* getTarget() const { return lhs.get(); }
-    const Expression* getValue() const { return rhs.get(); }
-    const std::string& getOperator() const { return operator_type; }
-    
-    void print(int indent) const override {
-        printIndent(indent);
-        std::cout << "CompoundAssignment (" << operator_type << "):" << std::endl;
-        printIndent(indent + 1);
-        std::cout << "LHS:" << std::endl;
-        lhs->print(indent + 2);
-        printIndent(indent + 1);
-        std::cout << "RHS:" << std::endl;
-        rhs->print(indent + 2);
-    }
+    CompoundAssignmentExpression(ExprPtr l, std::string op, ExprPtr r);
+    std::string getType() const override;
+    ExprPtr clone() const override;
+    const Expression* getTarget() const;
+    const Expression* getValue() const;
+    const std::string& getOperator() const;
+    void print(int indent) const override;
 
 private:
     ExprPtr lhs;
@@ -356,66 +289,15 @@ private:
 
 class ExpressionBlock : public Expression {
 public:
-    ExpressionBlock(std::vector<std::unique_ptr<Statement>> statements)
-        : statements_(std::move(statements)) {}
-    
+    ExpressionBlock(std::vector<std::unique_ptr<Statement>> statements);
     virtual ~ExpressionBlock() = default;
-    
-    const std::vector<std::unique_ptr<Statement>>& getStatements() const {
-        return statements_;
-    }
-
-    virtual std::string getType() const override {
-        // Return the type of the last expression in the block
-        if (!statements_.empty()) {
-            if (auto* exprStmt = dynamic_cast<ExpressionStatement*>(statements_.back().get())) {
-                return exprStmt->getExpression()->getType();
-            }
-        }
-        return "void";
-    }
-
-    virtual void print(int indent = 0) const override {
-        std::string indentation(indent, ' ');
-        std::cout << indentation << "ExpressionBlock {\n";
-        for (const auto& stmt : statements_) {
-            stmt->print(indent + 2);
-        }
-        std::cout << indentation << "}\n";
-    }
-
-    virtual ExprPtr clone() const override {
-        std::vector<std::unique_ptr<Statement>> clonedStmts;
-        for (const auto& stmt : statements_) {
-            clonedStmts.push_back(std::unique_ptr<Statement>(stmt->clone()));
-        }
-        return std::make_unique<ExpressionBlock>(std::move(clonedStmts));
-    }
+    const std::vector<std::unique_ptr<Statement>>& getStatements() const;
+    std::string getType() const override;
+    void print(int indent = 0) const override;
+    ExprPtr clone() const override;
 
 private:
     std::vector<std::unique_ptr<Statement>> statements_;
-};
-
-class TypeAliasStatement : public Statement {
-private:
-    std::string name;
-    std::string underlyingType;
-
-public:
-    TypeAliasStatement(const std::string& name, const std::string& type)
-        : name(name), underlyingType(type) {}
-    
-    const std::string& getName() const { return name; }
-    const std::string& getUnderlyingType() const { return underlyingType; }
-    
-    virtual Statement* clone() const override {
-        return new TypeAliasStatement(name, underlyingType);
-    }
-    
-    void print(int indent = 0) const override {
-        printIndent(indent);
-        std::cout << "TypeAlias: " << name << " = " << underlyingType << std::endl;
-    }
 };
 
 class UnaryOperation : public Expression {

@@ -38,8 +38,8 @@ ASTNode* createBlock(std::vector<Statement*>* statements) {
 %token TRUE FALSE FN LPAREN RPAREN ARROW LBRACE RBRACE
 %token SEMICOLON COLON LET EQ PLUS MINUS STAR SLASH
 %token PLUSEQ MINUSEQ ANDAND OROR NOT GT GE LT LE
-%token EQEQ NE AMPERSAND IF ELSE WHILE MUT COMMA RETURN
-%token MACRO_CALL STRING_LITERAL
+%token EQEQ NE IF ELSE WHILE MUT COMMA RETURN
+%token STRING_LITERAL
 %token PRINTLN
 %token I32_TYPE BOOL_TYPE
 %token MAIN
@@ -50,13 +50,23 @@ ASTNode* createBlock(std::vector<Statement*>* statements) {
 %left ANDAND
 %left EQEQ NE
 %left GT GE LT LE
+%precedence CMP
 %left PLUS MINUS
 %left STAR SLASH
-%left AMPERSAND
 %right NOT
-%left LPAREN
+%right UMINUS
 %nonassoc LOWER_THAN_ELSE
 %nonassoc ELSE
+%nonassoc SEMICOLON
+%precedence EXPR_STMT
+%left LBRACE
+%left RBRACE
+%precedence IDENT
+%left LPAREN
+%left RPAREN
+%precedence LET_BLOCK
+%precedence IF_EXPR
+%precedence FUNC_CALL
 
 // Union declaraties
 %union {
@@ -71,15 +81,21 @@ ASTNode* createBlock(std::vector<Statement*>* statements) {
 }
 
 // Type declaraties
-%type <expr> expression function_call if_expression block_expression
+%type <expr> expression postfix_expression primary_expression
+%type <expr> if_expression block_expression function_call
+%type <expr> comparison_expression
+%type <expr> logical_expression additive_expression multiplicative_expression
+%type <expr> unary_expression assignment_expression parenthesized_expression
 %type <stmt> statement let_statement function_definition block_statement
 %type <stmt> print_statement while_statement return_statement block value_block if_statement
 %type <stmt_list> statement_list
-%type <str> IDENTIFIER type_specifier STRING_LITERAL binary_op
+%type <str> IDENTIFIER type_specifier STRING_LITERAL
 %type <num> DEC_LITERAL
 %type <boolean> TRUE FALSE
 %type <param_list> parameter_list typed_parameter_list untyped_parameter_list
 %type <expr_list> expression_list
+%type <expr_list> argument_list
+
 %%
 
 program
@@ -91,12 +107,12 @@ program
 
 statement_list
     : statement
-        { 
+        {
             $$ = new std::vector<Statement*>();
             $$->push_back($1);
         }
     | statement_list statement
-        { 
+        {
             $1->push_back($2);
             $$ = $1;
         }
@@ -119,12 +135,20 @@ statement
         { $$ = $1; }
     | expression SEMICOLON
         { $$ = new ExpressionStatement(ExprPtr($1)); }
-    | expression
+    | expression  %prec EXPR_STMT
         { $$ = new ExpressionStatement(ExprPtr($1)); }
     ;
 
 let_statement
-    : LET IDENTIFIER COLON type_specifier SEMICOLON
+    : LET IDENTIFIER COLON type_specifier EQ block_expression SEMICOLON  %prec LET_BLOCK
+        { 
+            std::string name(*$2);
+            std::string type(*$4);
+            $$ = new LetStatement(name, false, ExprPtr(new TypeSpecifier(type)), ExprPtr($6));
+            delete $2;
+            delete $4;
+        }
+    | LET IDENTIFIER COLON type_specifier SEMICOLON
         { 
             std::string name(*$2);
             std::string type(*$4);
@@ -133,14 +157,6 @@ let_statement
             delete $4;
         }
     | LET IDENTIFIER COLON type_specifier EQ expression SEMICOLON
-        { 
-            std::string name(*$2);
-            std::string type(*$4);
-            $$ = new LetStatement(name, false, ExprPtr(new TypeSpecifier(type)), ExprPtr($6));
-            delete $2;
-            delete $4;
-        }
-    | LET IDENTIFIER COLON type_specifier EQ block_expression SEMICOLON
         { 
             std::string name(*$2);
             std::string type(*$4);
@@ -301,8 +317,8 @@ block_statement
     ;
 
 value_block
-    : LBRACE expression RBRACE
-        {
+    : LBRACE expression RBRACE  %prec RBRACE
+        { 
             auto stmts = std::vector<std::unique_ptr<Statement>>();
             stmts.push_back(std::make_unique<ExpressionStatement>(ExprPtr($2)));
             $$ = new BlockStatement(std::move(stmts));
@@ -310,8 +326,8 @@ value_block
     ;
 
 block_expression
-    : LBRACE statement_list expression RBRACE
-        {
+    : LBRACE statement_list expression RBRACE 
+        { 
             auto stmts = std::vector<std::unique_ptr<Statement>>();
             for (auto* stmt : *$2) {
                 stmts.push_back(std::unique_ptr<Statement>(stmt));
@@ -347,23 +363,15 @@ print_statement
 
 if_statement
     : IF expression block %prec LOWER_THAN_ELSE
-        { 
-            $$ = new ExpressionStatement(ExprPtr(new IfExpression(ExprPtr($2), StmtPtr($3), nullptr))); 
-        }
+        { $$ = new ExpressionStatement(ExprPtr(new IfExpression(ExprPtr($2), StmtPtr($3), nullptr))); }
     | IF expression block ELSE block
-        { 
-            $$ = new ExpressionStatement(ExprPtr(new IfExpression(ExprPtr($2), StmtPtr($3), StmtPtr($5)))); 
-        }
+        { $$ = new ExpressionStatement(ExprPtr(new IfExpression(ExprPtr($2), StmtPtr($3), StmtPtr($5)))); }
     ;
 
 if_expression
-    : IF expression value_block %prec LOWER_THAN_ELSE
+    : IF expression value_block %prec IF_EXPR
         { $$ = new IfExpression(ExprPtr($2), StmtPtr($3), nullptr); }
-    | IF expression value_block ELSE value_block
-        { $$ = new IfExpression(ExprPtr($2), StmtPtr($3), StmtPtr($5)); }
-    | IF expression block %prec LOWER_THAN_ELSE
-        { $$ = new IfExpression(ExprPtr($2), StmtPtr($3), nullptr); }
-    | IF expression block ELSE block
+    | IF expression value_block ELSE value_block %prec IF_EXPR
         { $$ = new IfExpression(ExprPtr($2), StmtPtr($3), StmtPtr($5)); }
     ;
 
@@ -380,7 +388,75 @@ return_statement
     ;
 
 expression
-    : IDENTIFIER
+    : logical_expression
+    | assignment_expression
+    | block_expression
+    ;
+
+logical_expression
+    : comparison_expression
+    | logical_expression ANDAND comparison_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "&&", ExprPtr($3)); }
+    | logical_expression OROR comparison_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "||", ExprPtr($3)); }
+    ;
+
+comparison_expression
+    : additive_expression  %prec CMP
+    | comparison_expression EQEQ additive_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "==", ExprPtr($3)); }
+    | comparison_expression NE additive_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "!=", ExprPtr($3)); }
+    | comparison_expression GT additive_expression
+        { $$ = new BinaryOperation(ExprPtr($1), ">", ExprPtr($3)); }
+    | comparison_expression GE additive_expression
+        { $$ = new BinaryOperation(ExprPtr($1), ">=", ExprPtr($3)); }
+    | comparison_expression LT additive_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "<", ExprPtr($3)); }
+    | comparison_expression LE additive_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "<=", ExprPtr($3)); }
+    ;
+
+additive_expression
+    : multiplicative_expression
+    | additive_expression PLUS multiplicative_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "+", ExprPtr($3)); }
+    | additive_expression MINUS multiplicative_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "-", ExprPtr($3)); }
+    ;
+
+multiplicative_expression
+    : unary_expression
+    | multiplicative_expression STAR unary_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "*", ExprPtr($3)); }
+    | multiplicative_expression SLASH unary_expression
+        { $$ = new BinaryOperation(ExprPtr($1), "/", ExprPtr($3)); }
+    ;
+
+unary_expression
+    : postfix_expression
+    | NOT unary_expression
+        { $$ = new UnaryOperation("!", ExprPtr($2)); }
+    | MINUS unary_expression %prec UMINUS
+        { $$ = new UnaryOperation("-", ExprPtr($2)); }
+    ;
+
+assignment_expression
+    : IDENTIFIER EQ expression
+        { $$ = new AssignmentExpression(ExprPtr(new Variable(*$1)), ExprPtr($3)); delete $1; }
+    | IDENTIFIER PLUSEQ expression
+        { $$ = new CompoundAssignmentExpression(ExprPtr(new Variable(*$1)), "+=", ExprPtr($3)); delete $1; }
+    | IDENTIFIER MINUSEQ expression
+        { $$ = new CompoundAssignmentExpression(ExprPtr(new Variable(*$1)), "-=", ExprPtr($3)); delete $1; }
+    ;
+
+postfix_expression
+    : primary_expression
+    | function_call
+    ;
+
+primary_expression
+    : IDENTIFIER  %prec IDENT
         { $$ = new Variable(*$1); delete $1; }
     | DEC_LITERAL
         { $$ = new IntegerLiteral($1); }
@@ -388,55 +464,26 @@ expression
         { $$ = new BooleanLiteral(true); }
     | FALSE
         { $$ = new BooleanLiteral(false); }
+    | parenthesized_expression
     | if_expression
-        { $$ = $1; }
-    | block_expression
-        { $$ = $1; }
-    | LPAREN expression RPAREN
-        { $$ = $2; }
-    | expression binary_op expression
-        { $$ = new BinaryOperation(ExprPtr($1), *$2, ExprPtr($3)); delete $2; }
-    | function_call
-        { $$ = $1; }
-    | IDENTIFIER EQ expression
-        { $$ = new AssignmentExpression(ExprPtr(new Variable(*$1)), ExprPtr($3)); delete $1; }
-    | IDENTIFIER PLUSEQ expression
-        { $$ = new CompoundAssignmentExpression(ExprPtr(new Variable(*$1)), "+=", ExprPtr($3)); delete $1; }
-    | IDENTIFIER MINUSEQ expression
-        { $$ = new CompoundAssignmentExpression(ExprPtr(new Variable(*$1)), "-=", ExprPtr($3)); delete $1; }
-    | NOT expression
-        { $$ = new UnaryOperation("!", ExprPtr($2)); }
-    ;
-
-binary_op
-    : PLUS      { $$ = new std::string("+"); }
-    | MINUS     { $$ = new std::string("-"); }
-    | STAR      { $$ = new std::string("*"); }
-    | SLASH     { $$ = new std::string("/"); }
-    | ANDAND    { $$ = new std::string("&&"); }
-    | OROR      { $$ = new std::string("||"); }
-    | GT        { $$ = new std::string(">"); }
-    | GE        { $$ = new std::string(">="); }
-    | LT        { $$ = new std::string("<"); }
-    | LE        { $$ = new std::string("<="); }
-    | EQEQ      { $$ = new std::string("=="); }
-    | NE        { $$ = new std::string("!="); }
-    | AMPERSAND { $$ = new std::string("&"); }
     ;
 
 function_call
-    : IDENTIFIER LPAREN RPAREN
+    : IDENTIFIER LPAREN argument_list RPAREN  %prec FUNC_CALL
         { 
             std::vector<ExprPtr> args;
-            $$ = new FunctionCall(*$1, std::move(args)); 
+            if ($3) {
+                args = std::move(*$3);
+                delete $3;
+            }
+            $$ = new FunctionCall(*$1, std::move(args));
             delete $1;
         }
-    | IDENTIFIER LPAREN expression_list RPAREN
-        { 
-            $$ = new FunctionCall(*$1, std::move(*$3));
-            delete $1;
-            delete $3;
-        }
+    ;
+
+parenthesized_expression
+    : LPAREN expression RPAREN
+        { $$ = $2; }
     ;
 
 expression_list
@@ -450,6 +497,12 @@ expression_list
             $1->push_back(ExprPtr($3));
             $$ = $1;
         }
+    ;
+
+argument_list
+    : /* empty */
+        { $$ = new std::vector<ExprPtr>(); }
+    | expression_list
     ;
 
 %%

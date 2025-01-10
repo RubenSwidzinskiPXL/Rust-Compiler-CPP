@@ -76,7 +76,6 @@ void assign_string(const char* text) {
 "<="        { update_pos(); return LE; }
 "=="        { update_pos(); return EQEQ; }
 "!="        { update_pos(); return NE; }
-"&"         { update_pos(); return AMPERSAND; }
 "("         { update_pos(); return LPAREN; }
 ")"         { update_pos(); return RPAREN; }
 "{"         { update_pos(); return LBRACE; }
