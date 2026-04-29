@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and discussion
+    url: https://github.com/RubenSwidzinskiPXL/Rust-Compiler-CPP/discussions
+    about: Use GitHub Discussions for open-ended questions, learning discussion, or ideas.
+  - name: Security issue
+    url: https://github.com/RubenSwidzinskiPXL/Rust-Compiler-CPP/security
+    about: Please report security-sensitive issues privately whenever possible.

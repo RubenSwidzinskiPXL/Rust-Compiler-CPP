@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a problem with the compiler, parser, type checker, optimizer, or interpreter.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please include enough detail to reproduce the problem.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is going wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction
+      description: Provide steps, commands, or input files needed to reproduce the issue.
+      placeholder: |
+        1. Build with ...
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Lexer
+        - Parser
+        - Type checker
+        - Optimizer
+        - Interpreter
+        - Build / tooling
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample input
+      description: Paste the smallest relevant Rust example if possible.
+      render: rust
